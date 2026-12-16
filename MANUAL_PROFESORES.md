@@ -11,10 +11,11 @@
 Como profesor, tú eres quien **evalúa el trabajo** de los grupos y **entregas los códigos** según la calidad.
 
 **Tu asignatura tiene:**
-- Física y Química: **2 actividades** (Act. 1-2)
-- Matemáticas: **2 actividades** (Act. 3-4)
-- Biología: **2 actividades** (Act. 5-6)
-- Tecnología: **4 actividades** (Act. 7-10)
+- Física y Química: **2 actividades** (F1, F2)
+- Biología: **2 actividades** (B1, B2)
+- Matemáticas: **2 actividades** (M1, M2)
+- Tecnología: **2 actividades** (T1, T2)
+- Inglés: **1 actividad** (I1)
 
 Cada actividad tiene **3 códigos** por grupo (1, 2 o 3 puntos)
 
@@ -22,7 +23,7 @@ Cada actividad tiene **3 códigos** por grupo (1, 2 o 3 puntos)
 
 ## 📂 Tus Archivos
 
-Recibirás **6 archivos TXT** (uno por cada clase de 3º ESO):
+Recibirás **5 archivos TXT** (uno por cada clase de 3º ESO):
 
 ### Ejemplo si eres profesor de Física y Química:
 ```
@@ -31,7 +32,6 @@ Recibirás **6 archivos TXT** (uno por cada clase de 3º ESO):
 📄 FyQ_3_ESO_C_XXXXXXXX.txt
 📄 FyQ_3_ESO_D_XXXXXXXX.txt
 📄 FyQ_3_ESO_E_XXXXXXXX.txt
-📄 FyQ_3_ESO_F_XXXXXXXX.txt
 ```
 
 Cada archivo contiene:
@@ -67,7 +67,7 @@ Guarda los PDFs en tu móvil/tablet.
 
 ### Paso 1: Grupo Completa la Actividad
 
-Ejemplo: 3º ESO A, Grupo 2 termina Actividad 1 de F&Q
+Ejemplo: 3º ESO A, Grupo 2 termina la actividad F1 de F&Q
 
 ### Paso 2: Evalúas la Calidad
 
@@ -139,7 +139,7 @@ El sistema funciona mejor si:
 
 ### 4. Los Puntos Ya Están Normalizados
 
-No te preocupes porque algunas clases tienen 7 grupos y otras 8.
+No te preocupes porque unas clases tienen 5 equipos, otras 6 y otras 7.
 
 El sistema **normaliza automáticamente** para que sea justo.
 
@@ -148,42 +148,42 @@ El sistema **normaliza automáticamente** para que sea justo.
 ## 💡 Ejemplo Completo
 
 ### Situación:
-Eres profesora de Matemáticas en 3º ESO C (8 grupos)
+Eres profesora de Matemáticas en 3º ESO C (7 equipos)
 
 ### Archivo:
 `MAT_3_ESO_C_XXXXXXXX.txt`
 
 ### Contenido del Archivo:
 ```
-ACTIVIDAD 3 (Resolver ecuaciones)
+ACTIVIDAD M1 (Resolver ecuaciones)
   Grupo_1: ABC111, ABC222, ABC333
   Grupo_2: XYZ111, XYZ222, XYZ333
-  ...hasta Grupo_8
+  ...hasta Grupo_7
 
-ACTIVIDAD 4 (Problemas de geometría)
+ACTIVIDAD M2 (Problemas de geometría)
   Grupo_1: DEF111, DEF222, DEF333
   Grupo_2: GHI111, GHI222, GHI333
-  ...hasta Grupo_8
+  ...hasta Grupo_7
 ```
 
 ### En Clase:
 
-**Grupo 3 termina Actividad 3:**
+**Grupo 3 termina la actividad M1:**
 - Revisas el trabajo → Bien hecho pero no perfecto
 - Decides → 2 puntos
 - Das código → XYZ222 (el de 2 puntos del Grupo 3)
 - Tachas el código en tu hoja
 
-**Grupo 5 termina Actividad 3:**
+**Grupo 5 termina la actividad M1:**
 - Revisas el trabajo → ¡Excelente! Todo correcto
 - Decides → 3 puntos
 - Das código → [El de 3 puntos del Grupo 5]
 - Tachas el código
 
-**Al día siguiente, Grupo 3 termina Actividad 4:**
+**Al día siguiente, Grupo 3 termina la actividad M2:**
 - Revisas → Regular, errores básicos
 - Decides → 1 punto
-- Das código → [El de 1 punto de Actividad 4, Grupo 3]
+- Das código → [El de 1 punto de M2, Grupo 3]
 - Tachas
 
 ---
@@ -214,20 +214,23 @@ La pantalla muestra:
 ### Sistema de Normalización
 
 **Problema:**
-- 3º ESO A, B, F tienen 7 grupos
-- 3º ESO C, D, E tienen 8 grupos
-- Sin normalización, las clases de 8 grupos tendrían ventaja (14.3%)
+- 3º ESO C y D tienen 7 equipos
+- 3º ESO A y B tienen 6 equipos
+- 3º ESO E tiene 5 equipos
+- Sin normalización, las clases con más equipos tendrían ventaja
 
 **Solución (Automática):**
-- Clases de 7 grupos: puntos × 1.143
-- Clases de 8 grupos: puntos × 1.0
+- Clases de 7 equipos (C, D): puntos × 1.0
+- Clases de 6 equipos (A, B): puntos × 1.167 (7/6)
+- Clase de 5 equipos (E): puntos × 1.4 (7/5)
 
 **Ejemplo:**
-- 3º ESO A (7 grupos) suma 10 puntos → Sistema registra 11.43 puntos
-- 3º ESO C (8 grupos) suma 10 puntos → Sistema registra 10 puntos
+- 3º ESO E (5 equipos) suma 10 puntos → la pantalla muestra 14 puntos
+- 3º ESO A (6 equipos) suma 12 puntos → la pantalla muestra 14 puntos
+- 3º ESO C (7 equipos) suma 14 puntos → la pantalla muestra 14 puntos
 
 **Resultado:**
-Todas las clases pueden llegar al 100% (240 puntos normalizados)
+Todas las clases pueden llegar al mismo máximo (189 puntos normalizados = 7 equipos × 9 actividades × 3 puntos)
 
 **Transparente:**
 Los alumnos NO ven la normalización, solo sus puntos reales.
@@ -334,5 +337,5 @@ La gamificación funciona porque tú evalúas con criterio y das los códigos en
 
 ---
 
-*Manual BREATHE - Mars Colony 2056*  
+*Manual BREATHE - Mars Colony 2057*  
 *IES Diego Velázquez - Torrelodones, Madrid*

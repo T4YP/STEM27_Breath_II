@@ -78,8 +78,7 @@ def subir_codigos_a_firebase(archivo_json):
                 '3º_ESO_B': 0,
                 '3º_ESO_C': 0,
                 '3º_ESO_D': 0,
-                '3º_ESO_E': 0,
-                '3º_ESO_F': 0
+                '3º_ESO_E': 0
             }
             courses_ref.set(courses_data)
             print("   ✓ Puntos inicializados en 0")

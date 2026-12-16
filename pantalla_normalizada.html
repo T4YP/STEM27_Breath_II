@@ -354,7 +354,7 @@
                 </svg>
                 BREATHE - MARS COLONY 💨
             </h1>
-            <p class="subtitle" id="subtitle">BASE MARS 2056 - Estado de Tanques de Oxígeno</p>
+            <p class="subtitle" id="subtitle">BASE MARS 2057 - Estado de Tanques de Oxígeno</p>
             <div class="stats">
                 <div class="stat-item">
                     <div>Oxígeno Total</div>
@@ -395,22 +395,22 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         
-        const allCourses = ['3º ESO A', '3º ESO B', '3º ESO C', '3º ESO D', '3º ESO E', '3º ESO F'];
+        const allCourses = ['3º ESO A', '3º ESO B', '3º ESO C', '3º ESO D', '3º ESO E'];
         
         // ===== CONFIGURACIÓN DE NORMALIZACIÓN =====
         // Define cuántos grupos tiene cada clase
         const courseGroups = {
-            '3º ESO A': 7,
-            '3º ESO B': 7,
-            '3º ESO C': 8,
-            '3º ESO D': 8,
-            '3º ESO E': 8,
-            '3º ESO F': 7
+            '3º ESO A': 6,
+            '3º ESO B': 6,
+            '3º ESO C': 7,
+            '3º ESO D': 7,
+            '3º ESO E': 5
         };
         
         // Calcula el factor de normalización para cada clase
-        // Las clases de 7 grupos tendrán factor 8/7 = 1.143
-        // Las clases de 8 grupos tendrán factor 8/8 = 1.0
+        // Las clases de 7 equipos (C, D) tendrán factor 7/7 = 1.0
+        // Las clases de 6 equipos (A, B) tendrán factor 7/6 = 1.167
+        // La clase de 5 equipos (E) tendrá factor 7/5 = 1.4
         const maxGroups = Math.max(...Object.values(courseGroups));
         
         function getNormalizationFactor(course) {
@@ -474,7 +474,7 @@
             const subtitleElement = document.getElementById('subtitle');
             subtitleElement.textContent = totalPoints === 0
                 ? '💨 El oxígeno del planeta se agota. ¿Qué clase salvará a la colonia?'
-                : 'BASE MARS 2056 - Estado de Tanques de Oxígeno';
+                : 'BASE MARS 2057 - Estado de Tanques de Oxígeno';
 
             document.getElementById('totalPoints').textContent = totalPoints;
             document.getElementById('usedCodes').textContent = currentUsedCodesCount;

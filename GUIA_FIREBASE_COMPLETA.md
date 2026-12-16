@@ -167,7 +167,7 @@ Clic en **"Publicar"** (botón azul arriba derecha)
 
 ## 📋 PASO 4: Subir Códigos
 
-Ahora vamos a subir los 1,350 códigos a Firebase.
+Ahora vamos a subir los 837 códigos a Firebase.
 
 ### 4.1 Preparar el Archivo
 
@@ -215,7 +215,7 @@ Después de importar, deberías ver en **Datos**:
 
 ```
 breath-8f51d-default-rtdb
-├── validCodes (1350 elementos)
+├── validCodes (837 elementos)
 │   ├── ABC12345
 │   ├── XYZ67890
 │   └── ...
@@ -421,7 +421,7 @@ Escribe `SI` para confirmar.
 "ABC12345": {
   "clase": "3º ESO A",
   "grupo": "Grupo_1",
-  "actividad": "Actividad_1",
+  "actividad": "F1",
   "puntos": 1,
   "usado": false
 }
@@ -434,8 +434,7 @@ Escribe `SI` para confirmar.
   "3º_ESO_B": 0,
   "3º_ESO_C": 0,
   "3º_ESO_D": 0,
-  "3º_ESO_E": 0,
-  "3º_ESO_F": 0
+  "3º_ESO_E": 0
 }
 ```
 
@@ -521,7 +520,7 @@ Antes de empezar el juego, verifica:
 - [ ] Firebase creado y configurado
 - [ ] Realtime Database habilitada
 - [ ] Reglas de seguridad publicadas
-- [ ] 1,350 códigos importados
+- [ ] 837 códigos importados
 - [ ] Probado con un código real
 - [ ] Pantalla muestra 6 tanques
 - [ ] Códigos distribuidos a profesores

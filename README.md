@@ -1,6 +1,6 @@
-# 🌬️ BREATHE - Mars Colony 2056
+# 🌬️ BREATHE - Mars Colony 2057
 
-Sistema de gamificación educativa para 3º ESO. Los estudiantes ganan puntos de oxígeno completando tareas en Física y Química, Matemáticas, Biología y Tecnología.
+Sistema de gamificación educativa para 3º ESO. Los estudiantes ganan puntos de oxígeno completando tareas en Física y Química, Biología, Matemáticas, Tecnología e Inglés.
 
 ---
 
@@ -10,7 +10,7 @@ Sistema de gamificación educativa para 3º ESO. Los estudiantes ganan puntos de
 ```bash
 python generar_codigos.py
 ```
-Genera 1,350 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT por asignatura.
+Genera 837 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT por asignatura.
 
 ### 2. Subir a Firebase
 ```bash
@@ -45,22 +45,23 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 
 | Asignatura | Actividades |
 |------------|-------------|
-| Física y Química | 2 (Act. 1-2) |
-| Matemáticas | 2 (Act. 3-4) |
-| Biología | 2 (Act. 5-6) |
-| Tecnología | 4 (Act. 7-10) |
+| Física y Química | 2 (F1, F2) |
+| Biología | 2 (B1, B2) |
+| Matemáticas | 2 (M1, M2) |
+| Tecnología | 2 (T1, T2) |
+| Inglés | 1 (I1) |
 
-**Clases:** 3º ESO A, B, C, D, E, F  
-**Grupos:** A, B, F = 7 grupos | C, D, E = 8 grupos  
-**Total:** 1,350 códigos (45 grupos × 10 actividades × 3 niveles)
+**Clases:** 3º ESO A, B, C, D, E (curso 2026-27)  
+**Equipos:** A = 6 | B = 6 | C = 7 | D = 7 | E = 5 (31 en total)  
+**Total:** 837 códigos (31 equipos × 9 actividades × 3 niveles)
 
 ---
 
 ## 📐 Sistema de Normalización
 
-**Problema:** Clases con diferente número de grupos (7 vs 8)  
-**Solución:** Multiplicador automático (7 grupos × 1.143 | 8 grupos × 1.0)  
-**Resultado:** Todas las clases pueden alcanzar 240 puntos
+**Problema:** Clases con diferente número de equipos (5, 6 o 7)  
+**Solución:** Multiplicador automático = 7 / equipos (C, D × 1.0 | A, B × 1.167 | E × 1.4)  
+**Resultado:** Todas las clases pueden alcanzar 189 puntos (7 equipos × 27 puntos)
 
 ---
 

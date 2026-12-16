@@ -124,8 +124,7 @@ def subir_codigos_frescos():
             '3º_ESO_B': 0,
             '3º_ESO_C': 0,
             '3º_ESO_D': 0,
-            '3º_ESO_E': 0,
-            '3º_ESO_F': 0
+            '3º_ESO_E': 0
         }
         courses_ref = ref.child('courses')
         courses_ref.set(courses_data)

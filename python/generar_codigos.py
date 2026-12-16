@@ -1,38 +1,40 @@
 """
-Sistema de Generación de Códigos BREATHE - Mars Colony
-=======================================================
+Sistema de Generación de Códigos BREATHE - Mars Colony 2057
+============================================================
 
 Este script genera códigos únicos para validar actividades del proyecto BREATHE.
+Curso 2026-27.
 
 CONFIGURACIÓN:
-- 10 actividades por grupo DISTRIBUIDAS POR ASIGNATURAS:
-  * Física y Química: 2 actividades (Act. 1-2)
-  * Matemáticas: 2 actividades (Act. 3-4)
-  * Biología: 2 actividades (Act. 5-6)
-  * Tecnología: 4 actividades (Act. 7-10)
-- Cada grupo hace las 10 actividades
+- 9 actividades por grupo DISTRIBUIDAS POR ASIGNATURAS:
+  * Física y Química: 2 actividades (F1, F2)
+  * Biología: 2 actividades (B1, B2)
+  * Matemáticas: 2 actividades (M1, M2)
+  * Tecnología: 2 actividades (T1, T2)
+  * Inglés: 1 actividad (I1)
+- Cada grupo hace las 9 actividades
 - 3 niveles de puntuación por actividad:
   * 1 punto: tarea regular
   * 2 puntos: tarea bien hecha
   * 3 puntos: tarea excelente (100%)
-- 6 clases de 3º ESO (A, B, C, D, E, F)
-- Clases A, B, F: 7 grupos cada una (21 grupos)
-- Clases C, D, E: 8 grupos cada una (24 grupos)
-- Total: 45 grupos
+- 5 clases de 3º ESO (A, B, C, D, E)
+- Equipos: A = 6, B = 6, C = 7, D = 7, E = 5
+- Total: 31 equipos
 
 IMPORTANTE - SISTEMA DE NORMALIZACIÓN:
 El sistema aplica automáticamente un factor de corrección para que las clases
-con 7 grupos no estén en desventaja frente a las de 8 grupos.
+con menos equipos no estén en desventaja frente a las de 7 equipos.
 
-Factor aplicado:
-- Clases de 7 grupos (A, B, F): puntos × 1.143 (8/7)
-- Clases de 8 grupos (C, D, E): puntos × 1.0 (sin cambio)
+Factor aplicado (7 / equipos de la clase):
+- Clases de 7 equipos (C, D): puntos × 1.0 (sin cambio)
+- Clases de 6 equipos (A, B): puntos × 1.167 (7/6)
+- Clase de 5 equipos (E):     puntos × 1.4   (7/5)
 
 Este ajuste es INVISIBLE para los alumnos. Todos ven los mismos valores de código
 (1, 2 o 3 puntos), pero el sistema equilibra automáticamente en el backend.
 
-TOTAL DE CÓDIGOS GENERADOS: 1,350 códigos únicos
-(45 grupos × 10 actividades × 3 niveles)
+TOTAL DE CÓDIGOS GENERADOS: 837 códigos únicos
+(31 equipos × 9 actividades × 3 niveles)
 """
 
 import random
@@ -40,36 +42,48 @@ import string
 from datetime import datetime
 
 # Configuración
-ACTIVIDADES = 10
 NIVELES = [1, 2, 3]  # puntos por nivel
 CLASES = {
-    '3º ESO A': 7,
-    '3º ESO B': 7,
-    '3º ESO C': 8,
-    '3º ESO D': 8,
-    '3º ESO E': 8,
-    '3º ESO F': 7
+    '3º ESO A': 6,
+    '3º ESO B': 6,
+    '3º ESO C': 7,
+    '3º ESO D': 7,
+    '3º ESO E': 5
 }
 
 # Distribución de actividades por asignatura
 ASIGNATURAS = {
     'Física y Química': {
-        'actividades': [1, 2],
+        'actividades': ['F1', 'F2'],
         'abreviatura': 'FyQ'
     },
-    'Matemáticas': {
-        'actividades': [3, 4],
-        'abreviatura': 'MAT'
-    },
     'Biología': {
-        'actividades': [5, 6],
+        'actividades': ['B1', 'B2'],
         'abreviatura': 'BIO'
     },
+    'Matemáticas': {
+        'actividades': ['M1', 'M2'],
+        'abreviatura': 'MAT'
+    },
     'Tecnología': {
-        'actividades': [7, 8, 9, 10],
+        'actividades': ['T1', 'T2'],
         'abreviatura': 'TEC'
+    },
+    'Inglés': {
+        'actividades': ['I1'],
+        'abreviatura': 'ING'
     }
 }
+
+# Lista de actividades en orden (F1, F2, B1, B2, M1, M2, T1, T2, I1)
+LISTA_ACTIVIDADES = [a for info in ASIGNATURAS.values() for a in info['actividades']]
+ACTIVIDADES = len(LISTA_ACTIVIDADES)
+MAX_EQUIPOS = max(CLASES.values())
+PUNTOS_MAX_EQUIPO = ACTIVIDADES * max(NIVELES)
+
+def factor_normalizacion(clase):
+    """Factor que iguala a las clases con menos equipos (equipos máx. / equipos)"""
+    return MAX_EQUIPOS / CLASES[clase]
 
 def generar_codigo_unico(longitud=8):
     """Genera un código alfanumérico único de 8 caracteres"""
@@ -90,8 +104,8 @@ def generar_todos_los_codigos():
             nombre_grupo = f'Grupo_{grupo}'
             codigos_por_clase[clase][nombre_grupo] = {}
             
-            for actividad in range(1, ACTIVIDADES + 1):
-                codigos_por_clase[clase][nombre_grupo][f'Actividad_{actividad}'] = {}
+            for actividad in LISTA_ACTIVIDADES:
+                codigos_por_clase[clase][nombre_grupo][actividad] = {}
                 
                 for nivel in NIVELES:
                     # Generar código único
@@ -101,7 +115,7 @@ def generar_todos_los_codigos():
                             codigos_generados.add(codigo)
                             break
                     
-                    codigos_por_clase[clase][nombre_grupo][f'Actividad_{actividad}'][f'{nivel}_puntos'] = codigo
+                    codigos_por_clase[clase][nombre_grupo][actividad][f'{nivel}_puntos'] = codigo
     
     return codigos_por_clase
 
@@ -112,20 +126,20 @@ def guardar_codigos_txt(codigos):
     
     with open(filename, 'w', encoding='utf-8') as f:
         f.write("=" * 80 + "\n")
-        f.write("CÓDIGOS BREATHE - MARS COLONY 2056\n")
+        f.write("CÓDIGOS BREATHE - MARS COLONY 2057\n")
         f.write("Sistema de Validación de Actividades\n")
         f.write("=" * 80 + "\n\n")
         
         f.write("IMPORTANTE - NORMALIZACIÓN AUTOMÁTICA:\n")
-        f.write("Las clases con 7 grupos (A, B, F) tienen sus puntos multiplicados por 1.143\n")
-        f.write("Las clases con 8 grupos (C, D, E) mantienen sus puntos sin cambios\n")
+        for clase in CLASES:
+            f.write(f"{clase} ({CLASES[clase]} equipos): puntos × {factor_normalizacion(clase):.3f}\n")
         f.write("Este ajuste es automático e invisible para los alumnos.\n")
         f.write("Todos los códigos valen visualmente 1, 2 o 3 puntos.\n\n")
         
         f.write("ESTRUCTURA:\n")
-        f.write("- Cada GRUPO hace 10 actividades\n")
+        f.write(f"- Cada GRUPO hace {ACTIVIDADES} actividades ({', '.join(LISTA_ACTIVIDADES)})\n")
         f.write("- Cada actividad puede conseguir 1, 2 o 3 puntos\n")
-        f.write("- Máximo por grupo: 30 puntos\n")
+        f.write(f"- Máximo por grupo: {PUNTOS_MAX_EQUIPO} puntos\n")
         f.write("- Cada código solo puede usarse UNA vez\n\n")
         
         f.write("=" * 80 + "\n\n")
@@ -163,14 +177,14 @@ def guardar_codigos_por_clase(codigos):
             f.write("=" * 70 + "\n\n")
             
             f.write("INSTRUCCIONES:\n")
-            f.write("1. Cada GRUPO tiene sus propios códigos para 10 actividades\n")
+            f.write(f"1. Cada GRUPO tiene sus propios códigos para {ACTIVIDADES} actividades\n")
             f.write("2. Cada actividad tiene 3 códigos posibles según calidad:\n")
             f.write("   • 1 punto: trabajo regular/básico\n")
             f.write("   • 2 puntos: trabajo bien hecho\n")
             f.write("   • 3 puntos: trabajo excelente (100%)\n")
             f.write("3. Cada código solo puede usarse UNA VEZ\n")
             f.write("4. El grupo introduce el código en el sistema BREATHE\n")
-            f.write("5. Máximo por grupo: 30 puntos (10 actividades × 3 puntos)\n\n")
+            f.write(f"5. Máximo por grupo: {PUNTOS_MAX_EQUIPO} puntos ({ACTIVIDADES} actividades × 3 puntos)\n\n")
             
             f.write("=" * 70 + "\n\n")
             
@@ -207,7 +221,7 @@ def guardar_codigos_por_grupo(codigos):
                 f.write(f"BREATHE - {clase} - {grupo}\n")
                 f.write("=" * 60 + "\n\n")
                 
-                f.write("TUS CÓDIGOS PARA LAS 10 ACTIVIDADES:\n\n")
+                f.write(f"TUS CÓDIGOS PARA LAS {ACTIVIDADES} ACTIVIDADES:\n\n")
                 
                 for actividad, niveles in actividades.items():
                     f.write(f"{actividad}:\n")
@@ -220,7 +234,7 @@ def guardar_codigos_por_grupo(codigos):
                 f.write("RECUERDA:\n")
                 f.write("- Cada código solo se puede usar UNA vez\n")
                 f.write("- Elige el código según la calidad de tu trabajo\n")
-                f.write("- Máximo: 30 puntos (10 actividades × 3 puntos)\n")
+                f.write(f"- Máximo: {PUNTOS_MAX_EQUIPO} puntos ({ACTIVIDADES} actividades × 3 puntos)\n")
     
     print(f"✓ Archivos individuales por grupo creados en: codigos_por_grupo/")
 
@@ -279,8 +293,13 @@ def guardar_codigos_por_asignatura(codigos):
                 f.write("=" * 80 + "\n\n")
                 
                 f.write("INSTRUCCIONES PARA EL PROFESOR:\n")
-                f.write(f"- Tienes {len(actividades_asignatura)} actividades para evaluar\n")
-                f.write(f"- Cada grupo realizará estas {len(actividades_asignatura)} actividades\n")
+                n = len(actividades_asignatura)
+                if n == 1:
+                    f.write("- Tienes 1 actividad para evaluar\n")
+                    f.write("- Cada grupo realizará esta actividad\n")
+                else:
+                    f.write(f"- Tienes {n} actividades para evaluar\n")
+                    f.write(f"- Cada grupo realizará estas {n} actividades\n")
                 f.write("- Según la calidad del trabajo, darás un código:\n")
                 f.write("  • 1 punto: trabajo regular/básico\n")
                 f.write("  • 2 puntos: trabajo bien hecho\n")
@@ -298,7 +317,7 @@ def guardar_codigos_por_asignatura(codigos):
                     
                     grupos = codigos[clase]
                     for grupo_nombre in sorted(grupos.keys()):
-                        actividad_key = f'Actividad_{actividad_num}'
+                        actividad_key = actividad_num
                         if actividad_key in grupos[grupo_nombre]:
                             f.write(f"  {grupo_nombre}:\n")
                             f.write("  " + "-" * 60 + "\n")
@@ -339,12 +358,13 @@ def mostrar_resumen(codigos):
     for clase, grupos in codigos.items():
         num_grupos = len(grupos)
         codigos_clase = num_grupos * ACTIVIDADES * len(NIVELES)
-        print(f"  {clase}: {num_grupos} grupos × 30 códigos = {codigos_clase} códigos")
+        print(f"  {clase}: {num_grupos} grupos × {ACTIVIDADES * len(NIVELES)} códigos = {codigos_clase} códigos")
     
     print("\nPuntuación máxima por clase:")
     for clase, num_grupos in CLASES.items():
-        max_puntos = num_grupos * ACTIVIDADES * 3
-        print(f"  {clase}: {num_grupos} grupos × 30 pts = {max_puntos} puntos")
+        max_puntos = num_grupos * PUNTOS_MAX_EQUIPO
+        print(f"  {clase}: {num_grupos} grupos × {PUNTOS_MAX_EQUIPO} pts = {max_puntos} puntos"
+              f" → normalizado × {factor_normalizacion(clase):.3f} = {max_puntos * factor_normalizacion(clase):.0f}")
     
     print("\n" + "=" * 80)
 
@@ -383,19 +403,17 @@ if __name__ == "__main__":
     print("     → Archivo maestro con TODOS los códigos organizados\n")
     
     print("📁 POR CLASE (para distribuir a las clases):")
-    print("  2. codigos_3_ESO_X_XXXXXXXX.txt (6 archivos)")
+    print(f"  2. codigos_3_ESO_X_XXXXXXXX.txt ({len(CLASES)} archivos)")
     print("     → Un archivo por cada clase con todos sus grupos\n")
     
     print("📁 POR GRUPO (para dar a cada grupo su hoja):")
-    print("  3. codigos_por_grupo/ (45 archivos)")
-    print("     → Cada grupo tiene su propio archivo con sus 10 actividades\n")
+    print(f"  3. codigos_por_grupo/ ({sum(CLASES.values())} archivos)")
+    print(f"     → Cada grupo tiene su propio archivo con sus {ACTIVIDADES} actividades\n")
     
     print("📁 POR ASIGNATURA (para cada profesor):")
-    print("  4. codigos_por_asignatura/ (24 archivos)")
-    print("     → Física y Química: 6 archivos (uno por clase)")
-    print("     → Matemáticas: 6 archivos (uno por clase)")
-    print("     → Biología: 6 archivos (uno por clase)")
-    print("     → Tecnología: 6 archivos (uno por clase)")
+    print(f"  4. codigos_por_asignatura/ ({len(ASIGNATURAS) * len(CLASES)} archivos)")
+    for asignatura, info in ASIGNATURAS.items():
+        print(f"     → {asignatura} ({', '.join(info['actividades'])}): {len(CLASES)} archivos (uno por clase)")
     print("     Cada profesor recibe solo sus actividades\n")
     
     print("📁 FIREBASE:")
