@@ -80,9 +80,11 @@ def borrar_todo():
     """Borra todos los datos de Firebase"""
     print("\n🗑️  Borrando todos los datos...")
     try:
-        ref = db.reference('/')
-        ref.delete()
-        print("   ✓ Datos borrados")
+        # Se borran solo los datos del juego. Los profesores (teachers) y los
+        # administradores (admins) configurados en admin.html se conservan.
+        for nodo in ['validCodes', 'courses', 'usedCodes', 'graded']:
+            db.reference(nodo).delete()
+        print("   ✓ Datos del juego borrados (profesores y administradores se conservan)")
         return True
     except Exception as e:
         print(f"   ❌ ERROR al borrar: {e}")
@@ -183,7 +185,7 @@ if __name__ == "__main__":
     
     print("\n⚠️  ATENCIÓN: Este script va a:")
     print("   1. Crear un backup de tus datos actuales")
-    print("   2. BORRAR todos los datos de Firebase")
+    print("   2. BORRAR los códigos, puntos y calificaciones (no los profesores)")
     print("   3. Subir códigos FRESCOS (sin usar)")
     print("   4. Poner todos los puntos en 0")
     

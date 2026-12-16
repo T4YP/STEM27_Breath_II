@@ -360,6 +360,7 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') db.useEmulator('127.0.0.1', 9000);
 
         // Convertir nombre de curso a formato Firebase
         function normalizeCourseName(course) {
@@ -416,26 +417,35 @@
                     return;
                 }
                 
-                // 1) Reservar el código con una transacción: si dos equipos lo canjean
-                //    a la vez, solo uno lo consigue y el otro recibe "ya utilizado"
-                const claim = await db.ref('validCodes/' + code + '/usado').transaction(usado => {
-                    if (usado === true) return;   // ya usado: se cancela
-                    return true;
+                // 1) Calificar la práctica del equipo con una transacción. Con el primer
+                //    código que se canjea, la práctica queda calificada y los otros
+                //    códigos de esa práctica y ese equipo ya no valen.
+                const gradedRef = db.ref('graded/' + courseKey + '/' + codeData.grupo + '/' + codeData.actividad);
+                const claim = await gradedRef.transaction(actual => {
+                    if (actual) return;   // ya calificada: se cancela
+                    return { puntos: codeData.puntos, codigo: code, fecha: Date.now() };
                 });
                 if (!claim.committed) {
-                    messageDiv.innerHTML = '<div class="message error">❌ Este código ya ha sido utilizado</div>';
-                    setTimeout(() => messageDiv.innerHTML = '', 4000);
+                    const previa = claim.snapshot.val() || {};
+                    const texto = previa.codigo === code
+                        ? '❌ Este código ya ha sido utilizado'
+                        : `❌ Tu equipo ya tiene calificada la práctica ${codeData.actividad} (${previa.puntos} puntos). Este código ya no vale.`;
+                    messageDiv.innerHTML = `<div class="message error">${texto}</div>`;
+                    setTimeout(() => messageDiv.innerHTML = '', 6000);
                     return;
                 }
 
-                // 2) Sumar los puntos con una transacción: no se pierden puntos
+                // 2) Marcar el código como usado
+                await db.ref('validCodes/' + code + '/usado').set(true);
+
+                // 3) Sumar los puntos con una transacción: no se pierden puntos
                 //    aunque varios equipos de la misma clase canjeen a la vez
                 const pointsResult = await db.ref('courses/' + courseKey)
                     .transaction(puntos => (puntos || 0) + codeData.puntos);
                 console.log('Puntos a sumar:', codeData.puntos);
                 console.log('Puntos totales:', pointsResult.snapshot.val());
 
-                // 3) Añadir el código a la lista de usados (también con transacción)
+                // 4) Añadir el código a la lista de usados (también con transacción)
                 await db.ref('usedCodes').transaction(lista => {
                     const usados = lista ? Object.values(lista) : [];
                     if (!usados.includes(code)) usados.push(code);

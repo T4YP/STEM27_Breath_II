@@ -126,24 +126,51 @@ En la pantalla de Realtime Database:
 
 ### 3.3 REEMPLAZAR con estas Reglas Seguras
 
-**BORRA TODO** y pega esto:
+**BORRA TODO** y pega el contenido del archivo `database.rules.json` del repositorio:
 
 ```json
 {
   "rules": {
-    ".read": true,
     "validCodes": {
+      ".read": true,
+      ".indexOn": ["clase"],
       "$code": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
         "usado": {
-          ".write": "!data.exists() || data.val() === false"
+          ".write": "!data.exists() || data.val() === false || (auth != null && root.child('admins').child(auth.uid).val() === true)"
         }
       }
     },
     "courses": {
+      ".read": true,
       ".write": true
     },
     "usedCodes": {
+      ".read": true,
       ".write": true
+    },
+    "graded": {
+      ".read": true,
+      "$clase": {
+        "$grupo": {
+          "$actividad": {
+            ".write": "(!data.exists() && newData.exists()) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
+            ".validate": "newData.hasChildren(['puntos', 'codigo']) && newData.child('puntos').isNumber() && newData.child('puntos').val() >= 1 && newData.child('puntos').val() <= 3"
+          }
+        }
+      }
+    },
+    "teachers": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$clave": {
+        ".read": true
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
@@ -155,7 +182,9 @@ Clic en **"Publicar"** (botón azul arriba derecha)
 
 ### 3.5 ¿Qué hacen estas reglas?
 
-✅ **Lectura abierta** - Cualquiera puede leer datos (necesario para pantalla)
+✅ **Lectura de códigos, puntos y calificaciones** - La pantalla y las páginas la necesitan
+✅ **Una práctica solo se califica una vez** - Con el primer código canjeado de un equipo y una práctica (`graded`), los otros dos códigos dejan de valer
+✅ **Solo el administrador** (cuenta de Google incluida en `admins`) puede ver la lista de profesores, cambiar notas y reactivar códigos
 ✅ **Escritura en courses** - Se pueden sumar puntos
 ✅ **Escritura en usedCodes** - Se pueden registrar códigos usados
 ✅ **Protección de códigos** - NO se pueden reutilizar códigos ya usados

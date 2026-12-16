@@ -139,8 +139,10 @@ def limpiar_datos():
     
     if respuesta.strip().upper() == 'SI':
         try:
-            ref = db.reference('/')
-            ref.delete()
+            # Se borran solo los datos del juego. Los profesores (teachers) y los
+            # administradores (admins) configurados en admin.html se conservan.
+            for nodo in ['validCodes', 'courses', 'usedCodes', 'graded']:
+                db.reference(nodo).delete()
             print("✓ Datos borrados. Ejecuta este script de nuevo para subir datos frescos.")
         except Exception as e:
             print(f"❌ ERROR al borrar: {e}")

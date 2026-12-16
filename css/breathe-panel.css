@@ -1,0 +1,76 @@
+/* Estilo común de profesores.html y admin.html (mismo aire que la web de alumnos) */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #2d1560; }
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0a0015, #1a0b3d, #2d1560, #4a1a80);
+    color: white; min-height: 100vh; padding: 20px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+header {
+    text-align: center; margin-bottom: 24px; padding: 20px;
+    background: rgba(74, 26, 128, 0.5); border-radius: 20px;
+    border: 2px solid rgba(255, 140, 100, 0.3);
+    box-shadow: 0 8px 32px rgba(138, 43, 226, 0.4);
+}
+h1 {
+    font-size: 2.2em; letter-spacing: 3px;
+    background: linear-gradient(90deg, #ff8c00, #ffd700, #ff8c00);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.subtitle { color: #5dade2; margin-top: 6px; }
+.card {
+    background: rgba(74, 26, 128, 0.4); padding: 24px; border-radius: 16px;
+    border: 2px solid rgba(138, 43, 226, 0.5); margin-bottom: 20px;
+}
+h2 { color: #ffd700; margin-bottom: 14px; font-size: 1.4em; }
+label { color: #5dade2; font-weight: bold; display: block; margin-bottom: 6px; }
+input[type=text], input[type=password], select {
+    width: 100%; padding: 12px; font-size: 1.05em; border-radius: 10px;
+    border: 2px solid rgba(138, 43, 226, 0.6); background: rgba(10, 0, 21, 0.6); color: white;
+}
+select option { background: #1a0b3d; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.row > div { flex: 1; min-width: 200px; }
+button, .btn {
+    padding: 10px 18px; font-size: 1em; font-weight: bold; border: none; border-radius: 10px;
+    cursor: pointer; color: white; background: linear-gradient(135deg, #8a2be2, #5d3fd3);
+}
+button:hover:not(:disabled) { filter: brightness(1.15); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.sec { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255,255,255,0.3); }
+button.peligro { background: linear-gradient(135deg, #c0392b, #8e1c12); }
+.mt { margin-top: 16px; }
+.msg { margin-top: 12px; padding: 12px; border-radius: 10px; }
+.msg.error { background: rgba(192, 57, 43, 0.35); border: 1px solid #e74c3c; }
+.msg.ok { background: rgba(39, 174, 96, 0.3); border: 1px solid #2ecc71; }
+.msg.info { background: rgba(93, 173, 226, 0.2); border: 1px solid #5dade2; }
+.oculto { display: none !important; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip {
+    padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 1.1em;
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(138, 43, 226, 0.6);
+}
+.chip.activo { background: linear-gradient(135deg, #ff8c00, #e67e00); border-color: #ffd700; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.12); vertical-align: middle; }
+th { color: #5dade2; font-size: 0.95em; }
+.puntos { display: flex; gap: 8px; }
+.puntos button { min-width: 52px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.25); }
+.puntos button.sel { background: linear-gradient(135deg, #ff8c00, #e67e00); border-color: #ffd700; }
+.codigo {
+    font-family: Consolas, 'Courier New', monospace; font-size: 1.5em; font-weight: bold;
+    letter-spacing: 3px; color: #7dffb0;
+}
+.codigo.usado { color: #ff4d4d; text-decoration: line-through; }
+tr.calificada { background: rgba(192, 57, 43, 0.22); }
+tr.calificada .puntos button.sel { background: #c0392b; border-color: #ff4d4d; opacity: 1; }
+.etiqueta { font-size: 0.85em; color: #ff9b9b; display: block; margin-top: 4px; }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quien { color: #ffd700; font-weight: bold; }
+@media print {
+    body { background: white; color: black; }
+    header, .no-print { display: none !important; }
+    .card { border: none; background: none; padding: 0; }
+    th, td { color: black; border-bottom: 1px solid #999; }
+}

@@ -57,6 +57,23 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 
 ---
 
+## 👩‍🏫 Páginas de profesores y administración
+
+- **`profesores.html`**: cada profesor entra con su clave, elige grupo, materia y práctica, y ve la lista de equipos. Al pulsar 1, 2 o 3 puntos aparece el código que debe dar. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
+- **`admin.html`**: el administrador entra con su cuenta de Google. Genera las 50 claves (10 por materia), asigna a cada una nombre, materias y grupos, imprime la lista, y puede cambiar la nota de una práctica o reactivarla (los puntos de la clase se ajustan solos).
+- Al canjear un código, la práctica queda calificada para ese equipo (`graded/{clase}/{grupo}/{actividad}`) y los otros códigos de esa práctica dejan de valer.
+- Configuración común (Firebase, clases, equipos, materias): `js/breathe-config.js`. Reglas de la base de datos: `database.rules.json`.
+
+**Puesta en marcha (una vez):**
+1. Firebase → Authentication → Comenzar → habilitar el proveedor **Google**. En *Configuración → Dominios autorizados* añade el dominio donde está publicada la web.
+2. Realtime Database → Reglas: pegar `database.rules.json` y publicar.
+3. Abrir `admin.html` y entrar con Google. La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y recarga.
+4. Pulsar "Generar las claves", rellenar nombre, materias y grupos, y "Guardar y confirmar".
+
+`resetear_firebase.py` borra códigos, puntos y calificaciones, pero conserva profesores y administradores.
+
+---
+
 ## 📐 Sistema de Normalización
 
 **Problema:** Clases con diferente número de equipos (5, 6 o 7)  

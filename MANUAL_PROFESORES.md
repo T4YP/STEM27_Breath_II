@@ -6,6 +6,22 @@
 
 ---
 
+## 💻 La forma más cómoda: la página de profesores
+
+Abre **`profesores.html`** y entra con la clave personal que te ha dado el administrador.
+
+1. Elige el **grupo** con el que estás y la **materia**.
+2. Elige la **práctica** que vas a calificar.
+3. Verás la lista de equipos. Pulsa **1, 2 o 3 puntos** en cada equipo y dale el código que aparece.
+4. Mientras el equipo no canjee el código, puedes cambiar la puntuación y ver los otros códigos.
+5. Cuando el equipo canjea, su fila sale **en rojo** con la nota y el código tachado: esa práctica ya está calificada y sus otros códigos ya no valen.
+
+Si necesitas cambiar una nota ya canjeada, **habla con el administrador**: él puede cambiarla o reactivar la práctica.
+
+Los archivos TXT por asignatura de los apartados siguientes siguen sirviendo como copia en papel.
+
+---
+
 ## 🎯 Tu Papel en el Proyecto
 
 Como profesor, tú eres quien **evalúa el trabajo** de los grupos y **entregas los códigos** según la calidad.
