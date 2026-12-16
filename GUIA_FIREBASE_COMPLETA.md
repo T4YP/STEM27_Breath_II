@@ -41,7 +41,7 @@ https://console.firebase.google.com/
 
 2. **Nombre del proyecto:**
    ```
-   breath-8f51d
+   stem27-breath-ii
    ```
    (o el nombre que prefieras)
 
@@ -98,8 +98,8 @@ Espera 10-15 segundos mientras Firebase crea la base de datos.
 
 Verás una pantalla con:
 ```
-breath-8f51d-default-rtdb
-https://breath-8f51d-default-rtdb.firebaseio.com
+stem27-breath-ii-default-rtdb
+https://stem27-breath-ii-default-rtdb.firebaseio.com
 ```
 
 ✅ **¡Base de datos creada!**
@@ -214,7 +214,7 @@ python subir_firebase.py
 Después de importar, deberías ver en **Datos**:
 
 ```
-breath-8f51d-default-rtdb
+stem27-breath-ii-default-rtdb
 ├── validCodes (837 elementos)
 │   ├── ABC12345
 │   ├── XYZ67890
@@ -315,7 +315,7 @@ Deberías ver:
 Publicar
 
 2. **Firebase Console → Datos**
-3. Clic en **raíz** (breath-8f51d-default-rtdb)
+3. Clic en **raíz** (stem27-breath-ii-default-rtdb)
 4. **⋮ → Eliminar** → Confirmar
 5. **⋮ → Importar JSON** → Seleccionar `codigos_firebase_XXXXXXXX.json`
 6. **Volver a poner reglas seguras** (las del Paso 3)

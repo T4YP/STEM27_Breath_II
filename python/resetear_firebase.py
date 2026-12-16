@@ -37,7 +37,7 @@ def inicializar_firebase():
     try:
         cred = credentials.Certificate('firebase-credentials.json')
         firebase_admin.initialize_app(cred, {
-            'databaseURL': 'https://breath-8f51d-default-rtdb.firebaseio.com'
+            'databaseURL': 'https://stem27-breath-ii-default-rtdb.firebaseio.com'
         })
         print("✓ Conexión a Firebase establecida")
         return True

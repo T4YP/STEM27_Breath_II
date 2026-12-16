@@ -65,7 +65,7 @@ Para cada código que usaste:
 
 **Opción B - Borrar TODO y Reimportar (RECOMENDADO):**
 
-1. Haz clic en la **raíz** (breath-8f51d-default-rtdb)
+1. Haz clic en la **raíz** (stem27-breath-ii-default-rtdb)
 2. **⋮ → Eliminar** → Confirmar
 3. **⋮ → Importar JSON**
 4. Seleccionar `codigos_firebase_XXXXXXXX.json`

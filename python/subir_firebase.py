@@ -28,7 +28,7 @@ def inicializar_firebase():
         cred = credentials.Certificate('firebase-credentials.json')
         
         firebase_admin.initialize_app(cred, {
-            'databaseURL': 'https://breath-8f51d-default-rtdb.firebaseio.com'
+            'databaseURL': 'https://stem27-breath-ii-default-rtdb.firebaseio.com'
         })
         print("✓ Conexión a Firebase establecida")
         return True
@@ -36,7 +36,7 @@ def inicializar_firebase():
         print("❌ ERROR: No se encuentra 'firebase-credentials.json'")
         print("\nPasos para obtenerlo:")
         print("1. Ve a: https://console.firebase.google.com/")
-        print("2. Selecciona tu proyecto 'breath-8f51d'")
+        print("2. Selecciona tu proyecto 'stem27-breath-ii'")
         print("3. Configuración del proyecto → Cuentas de servicio")
         print("4. Clic en 'Generar nueva clave privada'")
         print("5. Guarda el archivo como 'firebase-credentials.json'")
