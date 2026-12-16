@@ -70,7 +70,9 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 3. Abrir `admin.html` y entrar con Google. La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y recarga.
 4. Pulsar "Generar las claves", rellenar nombre, materias y grupos, y "Guardar y confirmar".
 
-`resetear_firebase.py` borra códigos, puntos y calificaciones, pero conserva profesores y administradores.
+`resetear_firebase.py` ofrece dos reseteos (los dos hacen antes una copia de seguridad):
+- **Completo (nuevo curso):** borra códigos, puntos, calificaciones y todas las claves de profesores con sus asignaciones, y sube los códigos nuevos. Solo se conservan los administradores.
+- **Parcial (pruebas):** borra solo las correcciones (calificaciones, puntos y códigos usados); los códigos vuelven a valer y se conservan profesores, equipos y todo lo demás.
 
 ---
 

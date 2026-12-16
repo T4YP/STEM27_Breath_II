@@ -1,5 +1,10 @@
 # 🔄 GUÍA: Resetear Códigos en Firebase (CORREGIDA)
 
+> **Curso 2026-27:** `python resetear_firebase.py` pregunta ahora qué reseteo hacer.
+> **1 = completo** (nuevo curso: borra también las claves de profesores; solo quedan los administradores) o
+> **2 = parcial** (pruebas: borra solo calificaciones, puntos y códigos usados; los códigos vuelven a valer
+> y se mantienen profesores y equipos). Los dos hacen antes una copia de seguridad.
+
 ## 📋 Dos Métodos de Reseteo
 
 ---

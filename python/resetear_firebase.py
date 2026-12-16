@@ -1,14 +1,22 @@
 """
-Script para RESETEAR Firebase - Volver a códigos frescos
-=========================================================
-
-Este script borra todos los datos de Firebase y sube códigos frescos.
-Útil para después de hacer pruebas y querer empezar de cero.
+Script para RESETEAR Firebase - BREATHE
+=======================================
 
 USO:
 python resetear_firebase.py
 
-IMPORTANTE: Esto BORRA todos los datos y los reemplaza con códigos sin usar.
+Al ejecutarlo pregunta qué reseteo quieres hacer:
+
+1. RESETEO COMPLETO (nuevo curso)
+   Borra códigos, puntos, calificaciones y TODAS las claves de profesores con sus
+   asignaciones, y sube los códigos nuevos del último codigos_firebase_*.json.
+   Se conservan solo los administradores (nodo admins), para poder seguir
+   entrando en admin.html y generar las claves nuevas.
+
+2. RESETEO PARCIAL (para pruebas)
+   Borra solo las correcciones: calificaciones de las prácticas, puntos de las
+   clases y códigos usados. Los códigos vuelven a valer. Se conservan los
+   códigos, los profesores, los equipos y todo lo demás.
 """
 
 import json
@@ -80,11 +88,10 @@ def borrar_todo():
     """Borra todos los datos de Firebase"""
     print("\n🗑️  Borrando todos los datos...")
     try:
-        # Se borran solo los datos del juego. Los profesores (teachers) y los
-        # administradores (admins) configurados en admin.html se conservan.
-        for nodo in ['validCodes', 'courses', 'usedCodes', 'graded']:
+        # Se borra todo menos los administradores (admins)
+        for nodo in ['validCodes', 'courses', 'usedCodes', 'graded', 'teachers']:
             db.reference(nodo).delete()
-        print("   ✓ Datos del juego borrados (profesores y administradores se conservan)")
+        print("   ✓ Borrados códigos, puntos, calificaciones y profesores (los administradores se conservan)")
         return True
     except Exception as e:
         print(f"   ❌ ERROR al borrar: {e}")
@@ -143,6 +150,36 @@ def subir_codigos_frescos():
         print(f"   ❌ ERROR: {e}")
         return False
 
+def borrar_correcciones():
+    """Reseteo parcial: quita todas las correcciones y deja lo demás"""
+    print("\n🧹 Borrando solo las correcciones...")
+    try:
+        # 1) Calificaciones de las prácticas
+        db.reference('graded').delete()
+        print("   ✓ Calificaciones de las prácticas borradas")
+
+        # 2) Todos los códigos vuelven a valer (solo se toca el campo 'usado')
+        codigos = db.reference('validCodes').get(shallow=True) or {}
+        cambios = {f'{codigo}/usado': False for codigo in codigos}
+        if cambios:
+            db.reference('validCodes').update(cambios)
+        print(f"   ✓ {len(cambios)} códigos vuelven a estar sin usar")
+
+        # 3) Puntos de las clases a 0 (se mantienen las clases que haya)
+        clases = db.reference('courses').get(shallow=True) or {}
+        if clases:
+            db.reference('courses').update({clase: 0 for clase in clases})
+        print("   ✓ Puntos de las clases a 0")
+
+        # 4) Lista de códigos usados vacía
+        db.reference('usedCodes').set([])
+        print("   ✓ Lista de códigos usados limpia")
+        print("   ✓ Profesores, códigos y equipos se mantienen")
+        return True
+    except Exception as e:
+        print(f"   ❌ ERROR: {e}")
+        return False
+
 def verificar():
     """Verifica que todo está correcto"""
     print("\n🔍 Verificando...")
@@ -158,6 +195,11 @@ def verificar():
             print(f"   ✓ Códigos válidos: {len(valid_codes)}")
             print(f"   ✓ Clases: {len(courses)}")
             print(f"   ✓ Códigos usados: {len(used_codes)}")
+            graded = data.get('graded', {})
+            n_calif = sum(len(acts) for grupos in graded.values() for acts in grupos.values())
+            print(f"   ✓ Prácticas calificadas: {n_calif}")
+            print(f"   ✓ Claves de profesor: {len(data.get('teachers', {}))}")
+            print(f"   ✓ Administradores: {len(data.get('admins', {}))}")
             
             # Verificar que todos los puntos están en 0
             todos_en_cero = all(puntos == 0 for puntos in courses.values())
@@ -182,45 +224,61 @@ if __name__ == "__main__":
     print("=" * 70)
     print("RESETEAR FIREBASE - BREATHE")
     print("=" * 70)
-    
-    print("\n⚠️  ATENCIÓN: Este script va a:")
-    print("   1. Crear un backup de tus datos actuales")
-    print("   2. BORRAR los códigos, puntos y calificaciones (no los profesores)")
-    print("   3. Subir códigos FRESCOS (sin usar)")
-    print("   4. Poner todos los puntos en 0")
-    
-    respuesta = input("\n¿Estás seguro? (escribe 'SI' para continuar): ")
-    
+    print("\n¿Qué quieres hacer?")
+    print("   1. RESETEO COMPLETO (nuevo curso): borra códigos, puntos, calificaciones")
+    print("      y TODAS las claves de profesores; sube los códigos nuevos.")
+    print("      Se conservan solo los administradores.")
+    print("   2. RESETEO PARCIAL (pruebas): borra solo las correcciones")
+    print("      (calificaciones, puntos y códigos usados). Se conservan los códigos,")
+    print("      los profesores, los equipos y todo lo demás.")
+    print("   3. Salir")
+
+    opcion = input("\nOpción (1-3): ").strip()
+    if opcion not in ('1', '2'):
+        print("\n❌ Operación cancelada")
+        sys.exit(0)
+
+    texto = "COMPLETO" if opcion == '1' else "PARCIAL"
+    respuesta = input(f"\n¿Seguro que quieres hacer el reseteo {texto}? (escribe 'SI' para continuar): ")
     if respuesta.strip().upper() != 'SI':
         print("\n❌ Operación cancelada")
         sys.exit(0)
-    
+
     # Inicializar Firebase
     if not inicializar_firebase():
         sys.exit(1)
-    
-    # Proceso de reseteo
+
+    # Copia de seguridad en los dos casos
     if not hacer_backup():
         print("\n❌ No se pudo hacer backup. Abortando.")
         sys.exit(1)
-    
-    if not borrar_todo():
-        print("\n❌ No se pudo borrar datos. Abortando.")
-        sys.exit(1)
-    
-    if not subir_codigos_frescos():
-        print("\n❌ No se pudieron subir códigos. Abortando.")
-        sys.exit(1)
-    
+
+    if opcion == '1':
+        if not borrar_todo():
+            print("\n❌ No se pudo borrar datos. Abortando.")
+            sys.exit(1)
+        if not subir_codigos_frescos():
+            print("\n❌ No se pudieron subir códigos. Abortando.")
+            sys.exit(1)
+    else:
+        if not borrar_correcciones():
+            print("\n❌ No se pudieron borrar las correcciones.")
+            sys.exit(1)
+
     if not verificar():
         print("\n⚠️  Verifica manualmente en Firebase Console")
-    
+
     print("\n" + "=" * 70)
-    print("✅ ¡RESETEO COMPLETADO!")
+    print(f"✅ ¡RESETEO {texto} COMPLETADO!")
     print("=" * 70)
-    print("\nTu Firebase ahora tiene:")
-    print("  • Códigos frescos sin usar")
-    print("  • Todos los puntos en 0")
-    print("  • Lista de códigos usados vacía")
-    print("\n¡Listo para empezar el juego desde cero!")
+    if opcion == '1':
+        print("\nTu Firebase ahora tiene:")
+        print("  • Códigos frescos sin usar")
+        print("  • Todos los puntos en 0 y ninguna práctica calificada")
+        print("  • Ninguna clave de profesor: genera las nuevas en admin.html")
+    else:
+        print("\nTu Firebase ahora tiene:")
+        print("  • Los mismos códigos, todos sin usar")
+        print("  • Todos los puntos en 0 y ninguna práctica calificada")
+        print("  • Los mismos profesores con sus claves y asignaciones")
     print("=" * 70)
