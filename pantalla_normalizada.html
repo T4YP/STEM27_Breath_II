@@ -412,6 +412,12 @@
         // Las clases de 6 equipos (A, B) tendrán factor 7/6 = 1.167
         // La clase de 5 equipos (E) tendrá factor 7/5 = 1.4
         const maxGroups = Math.max(...Object.values(courseGroups));
+
+        // Puntos (normalizados) con los que el tanque de una clase está al 100 %.
+        // El máximo teórico es 189 (7 equipos × 9 actividades × 3 puntos), pero es
+        // casi imposible que todos los equipos saquen 3 puntos en todo: se usa 170.
+        const TANK_FULL_POINTS = 170;
+        const GLOBAL_FULL_POINTS = TANK_FULL_POINTS * allCourses.length;
         
         function getNormalizationFactor(course) {
             const groups = courseGroups[course] || maxGroups;
@@ -479,7 +485,7 @@
             document.getElementById('totalPoints').textContent = totalPoints;
             document.getElementById('usedCodes').textContent = currentUsedCodesCount;
 
-            const globalProgress = Math.min(100, ((totalPoints / 6000) * 100).toFixed(1));
+            const globalProgress = Math.min(100, ((totalPoints / GLOBAL_FULL_POINTS) * 100).toFixed(1));
             document.getElementById('globalProgress').textContent = globalProgress + '%';
 
             const sortedCourses = Object.entries(currentCoursePoints).sort((a, b) => b[1] - a[1]);
@@ -489,8 +495,8 @@
             tanksGrid.innerHTML = '';
 
             rankedCourses.forEach(({ course, points, rank }) => {
-                const percentage = Math.min(100, ((points / 1000) * 100).toFixed(1));
-                const percentageForHeight = Math.min(100, (points / 1000) * 100);
+                const percentage = Math.min(100, ((points / TANK_FULL_POINTS) * 100).toFixed(1));
+                const percentageForHeight = Math.min(100, (points / TANK_FULL_POINTS) * 100);
                 const medal = getMedalByRank(rank, points);
                 const rankClass = getClassByRank(rank);
 

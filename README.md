@@ -61,7 +61,7 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 
 **Problema:** Clases con diferente número de equipos (5, 6 o 7)  
 **Solución:** Multiplicador automático = 7 / equipos (C, D × 1.0 | A, B × 1.167 | E × 1.4)  
-**Resultado:** Todas las clases pueden alcanzar 189 puntos (7 equipos × 27 puntos)
+**Resultado:** Todas las clases pueden alcanzar 189 puntos (7 equipos × 27 puntos). El tanque de la pantalla está al 100 % con 170 puntos.
 
 ---
 
