@@ -416,26 +416,31 @@
                     return;
                 }
                 
-                // Obtener puntos actuales del curso
-                const courseSnapshot = await db.ref('courses/' + courseKey).once('value');
-                const currentPoints = courseSnapshot.val() || 0;
-                const newPoints = currentPoints + codeData.puntos;
-                
-                console.log('Puntos actuales:', currentPoints);
+                // 1) Reservar el código con una transacción: si dos equipos lo canjean
+                //    a la vez, solo uno lo consigue y el otro recibe "ya utilizado"
+                const claim = await db.ref('validCodes/' + code + '/usado').transaction(usado => {
+                    if (usado === true) return;   // ya usado: se cancela
+                    return true;
+                });
+                if (!claim.committed) {
+                    messageDiv.innerHTML = '<div class="message error">❌ Este código ya ha sido utilizado</div>';
+                    setTimeout(() => messageDiv.innerHTML = '', 4000);
+                    return;
+                }
+
+                // 2) Sumar los puntos con una transacción: no se pierden puntos
+                //    aunque varios equipos de la misma clase canjeen a la vez
+                const pointsResult = await db.ref('courses/' + courseKey)
+                    .transaction(puntos => (puntos || 0) + codeData.puntos);
                 console.log('Puntos a sumar:', codeData.puntos);
-                console.log('Puntos totales:', newPoints);
-                
-                // Actualizar puntos
-                await db.ref('courses/' + courseKey).set(newPoints);
-                
-                // Marcar código como usado
-                await db.ref('validCodes/' + code + '/usado').set(true);
-                
-                // Agregar a lista de códigos usados
-                const usedCodesSnapshot = await db.ref('usedCodes').once('value');
-                let usedCodes = usedCodesSnapshot.val() || [];
-                usedCodes.push(code);
-                await db.ref('usedCodes').set(usedCodes);
+                console.log('Puntos totales:', pointsResult.snapshot.val());
+
+                // 3) Añadir el código a la lista de usados (también con transacción)
+                await db.ref('usedCodes').transaction(lista => {
+                    const usados = lista ? Object.values(lista) : [];
+                    if (!usados.includes(code)) usados.push(code);
+                    return usados;
+                });
                 
                 messageDiv.innerHTML = `
                     <div class="message success">
