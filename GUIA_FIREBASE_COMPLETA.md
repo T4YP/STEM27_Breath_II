@@ -199,7 +199,7 @@ stem27-breath-ii-default-rtdb
 
 Abre en tu navegador:
 ```
-index_FINAL_v2.html
+https://t4yp.github.io/STEM27_Breath_II/
 ```
 
 ### 5.2 Probar un Código

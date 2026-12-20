@@ -14,16 +14,17 @@ Genera 1026 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT 
 
 ### 2. Subir a Firebase
 ```bash
-python subir_firebase.py
+python resetear_firebase.py     # opción 1 (completo) al empezar el curso
 ```
-O importar manualmente: Firebase Console → Realtime Database → Importar JSON
+No importes el JSON a mano en la consola: borraría las claves de profesores y la administradora principal.
 
 ### 3. Abrir Interfaces
 - **Alumnos:** `index.html`
 - **Pantalla:** `pantalla_normalizada.html`
+- **Profesorado:** `panel.html`
 
 ### 4. Distribuir Códigos
-Entregar archivos de `codigos_por_asignatura/` a cada profesor.
+Lo normal es que cada profesor vea sus códigos en `panel.html`. Los archivos de `codigos_por_asignatura/` sirven como copia en papel.
 
 ---
 
@@ -106,28 +107,9 @@ Vuelve todo a 0 con códigos frescos.
 
 ## 🔒 Reglas Firebase
 
-```json
-{
-  "rules": {
-    ".read": true,
-    "validCodes": {
-      "$code": {
-        "usado": {
-          ".write": "!data.exists() || data.val() === false"
-        }
-      }
-    },
-    "courses": {
-      ".write": true
-    },
-    "usedCodes": {
-      ".write": true
-    }
-  }
-}
-```
-
-Impide reutilizar códigos ya usados.
+Las reglas están en [`database.rules.json`](database.rules.json): cópialas en Realtime Database → Reglas y publica.
+Impiden reutilizar códigos, calificar dos veces una práctica y que un profesor sin permiso lea las claves o cambie notas.
+Los códigos siguen siendo legibles a propósito.
 
 ---
 
