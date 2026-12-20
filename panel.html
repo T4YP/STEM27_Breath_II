@@ -24,6 +24,9 @@
         .grupo-fila .gnom { width: 80px; font-weight: bold; color: #ffd700; }
         .grupo-fila .todo { color: #5dade2; }
         .resumen { font-size: 0.9em; opacity: 0.9; }
+        .quien { font-size: 1.35em; }
+        .derecha { display: flex; align-items: center; gap: 12px; }
+        .papel { background: #8a2be2; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.95em; font-weight: bold; cursor: default; user-select: none; }
         .admin-tag { background: #8a2be2; padding: 2px 8px; border-radius: 8px; font-size: 0.8em; font-weight: bold; }
         #impresion { display: none; }
         @media print {
@@ -57,11 +60,14 @@
     <!-- ================= Panel ================= -->
     <div id="panel" class="oculto">
         <div class="barra card">
+            <div id="quien" class="quien"></div>
+            <div class="derecha"><span id="papel" class="papel"></span> <button class="sec" id="salir">Salir</button></div>
+        </div>
+        <div class="card oculto" id="pestanas">
             <div class="tabs">
-                <div class="chip" data-tab="tabProfe" id="chipProfe">👩‍🏫 Profesor</div>
-                <div class="chip" data-tab="tabAdmin" id="chipAdmin">🛠️ Administrador</div>
+                <div class="chip" data-tab="tabProfe" id="chipProfe">👩‍🏫 Como Profesor</div>
+                <div class="chip" data-tab="tabAdmin" id="chipAdmin">🛠️ Como Administrador</div>
             </div>
-            <div><span id="quien" class="quien"></span> <button class="sec" id="salir">Salir</button></div>
         </div>
 
         <!-- ===== Pestaña Profesor ===== -->
@@ -218,10 +224,11 @@
     function abrirPanel() {
         arrancado = true;
         ocultar('pasoEntrada'); mostrar('panel');
-        $('quien').innerHTML = esc(yo.nombre) + (yo.tipo === 'principal' ? ' <span class="admin-tag">PRINCIPAL</span>' : yo.admin ? ' <span class="admin-tag">ADMIN</span>' : '');
+        $('quien').textContent = yo.nombre;
+        $('papel').textContent = yo.tipo === 'principal' ? 'Administradora principal' : yo.admin ? 'Administrador' : 'Profesor';
         const tieneProfe = yo.tipo === 'clave' && profesorActivo(yo);
-        $('chipProfe').classList.toggle('oculto', !tieneProfe);
-        $('chipAdmin').classList.toggle('oculto', !yo.admin);
+        // Las pestañas solo aparecen si la persona tiene las dos funciones
+        $('pestanas').classList.toggle('oculto', !(tieneProfe && yo.admin));
         if (tieneProfe) prepararProfe();
         if (yo.admin) { cargarProfes(); prepararNotas(); }
         elegirTab(tieneProfe ? 'tabProfe' : 'tabAdmin');
