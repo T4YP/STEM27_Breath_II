@@ -44,7 +44,7 @@ def generar_qr_con_logo(data, logo_path, output_path):
     print(f"¡QR generado con éxito en: {output_path}!")
 
 # --- Uso del programa ---
-datos = "https://eloisaglez.github.io/Breath/"
+datos = "https://t4yp.github.io/STEM27_Breath_II/"
 archivo_logo = "logo_stem4.png" # Asegúrate de que el archivo esté en la misma carpeta
 nombre_salida = "qr_personalizado.png"
 
