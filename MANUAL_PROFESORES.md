@@ -16,7 +16,9 @@ Abre **`panel.html`** y entra con la clave personal que te ha dado un administra
 4. Mientras el equipo no canjee el código, puedes cambiar la puntuación.
 5. Cuando el equipo canjea, su fila sale **en rojo** con la nota y el código tachado: esa práctica ya está calificada y sus otros códigos ya no valen.
 
-Si necesitas cambiar una nota ya canjeada, **habla con un administrador**. Si tu clave tiene permiso de administrador verás también la pestaña **Administrador**.
+Si necesitas cambiar una nota ya canjeada, **habla con un administrador**. Si tu clave tiene permiso de administrador y además das clase, verás arriba dos pestañas: **Como Profesor** y **Como Administrador**.
+
+Manual con capturas: [`docs/manuales/BREATHE Manual profesorado.docx`](docs/manuales/).
 
 Los archivos TXT por asignatura de los apartados siguientes siguen sirviendo como copia en papel.
 

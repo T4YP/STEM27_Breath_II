@@ -59,16 +59,18 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 
 ## 👩‍🏫 Panel del profesorado (`panel.html`)
 
-Una sola página con dos pestañas:
-- **Profesor**: cada profesor entra con su clave, elige una de sus clases, la materia y la práctica, y ve sus equipos. Al pulsar 1, 2 o 3 puntos aparece el código. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
-- **Administrador**: generar las 50 claves (10 por materia), poner a cada clave su nombre y sus **clases**, imprimir la lista, y cambiar o reactivar calificaciones (los puntos de la clase se ajustan solos).
+Una sola página con dos funciones (manuales con capturas en [`docs/manuales/`](docs/manuales/)):
+- **Como Profesor**: cada profesor entra con su clave, elige una de sus clases, la materia y la práctica, y ve sus equipos. Al pulsar 1, 2 o 3 puntos aparece el código. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
+- **Como Administrador**: generar las 50 claves (10 por materia), poner a cada clave su nombre y sus **clases**, imprimir la lista, y cambiar o reactivar calificaciones (los puntos de la clase se ajustan solos).
 
 Una **clase** de un profesor tiene nombre, materias y equipos: un grupo entero o un desdoble con equipos de uno o varios grupos (por ejemplo 3º A equipos 1-3 + 3º B equipos 4-6).
 
 Permisos:
 - **Administradora principal**: entra con su cuenta de Google (nodo `admins`). Es la única que puede dar o quitar el permiso de administrador a una clave.
-- **Profesores administradores**: entran con su clave y ven las dos pestañas; pueden hacer todo lo de administración salvo repartir permisos.
-- **Profesores**: solo la pestaña Profesor.
+- **Profesores administradores**: entran con su clave; pueden hacer todo lo de administración salvo repartir permisos. Si además tienen clases, ven las pestañas Como Profesor y Como Administrador.
+- **Profesores**: solo la parte de calificar, sin pestañas.
+
+Arriba se ve el nombre y, junto a Salir, el papel (Profesor, Administrador o Administradora principal).
 
 Al entrar con una clave, la página abre una sesión anónima de Firebase ligada a esa clave (`sessions/{uid}`), y las reglas de `database.rules.json` comprueban los permisos en el servidor.
 Configuración común: `js/breathe-config.js`.

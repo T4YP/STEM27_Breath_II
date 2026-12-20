@@ -159,36 +159,17 @@ codigos_firebase_XXXXXXXX.json
 
 Este archivo lo generaste con `python generar_codigos.py`
 
-### 4.2 Importar a Firebase
+### 4.2 Subir los códigos con el script
 
-#### Opción A: Manual (Recomendada)
-
-1. En Firebase Console → **Realtime Database** → **Datos**
-
-2. Haz clic en los **3 puntos verticales (⋮)** arriba derecha
-
-3. Clic en **"Importar JSON"**
-
-4. **Selecciona** tu archivo `codigos_firebase_XXXXXXXX.json`
-
-5. **Importante:** Cuando pregunte, selecciona:
-   ```
-   ⚠️ Sobrescribir
-   ```
-   (Esto borrará cualquier dato anterior)
-
-6. Clic en **"Importar"**
-
-7. **Espera 5-10 segundos**
-
-#### Opción B: Con Script Python
-
-Si tienes Python y ya configuraste las credenciales:
+En la carpeta `python/`, con `firebase-credentials.json` en ella (Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada):
 
 ```bash
-pip install firebase-admin
-python subir_firebase.py
+pip install firebase-admin        # en Thonny: Herramientas → Gestionar paquetes
+python resetear_firebase.py       # opción 1 la primera vez de cada curso
 ```
+
+> ⚠️ No uses "Importar JSON" en la consola sobre la raíz: sustituye la base de datos entera y borraría
+> también las claves de profesores (`teachers`), las calificaciones (`graded`) y la administradora principal (`admins`).
 
 ### 4.3 Verificar
 
@@ -203,8 +184,9 @@ stem27-breath-ii-default-rtdb
 ├── courses
 │   ├── 3º_ESO_A: 0
 │   ├── 3º_ESO_B: 0
-│   └── ...
-└── usedCodes: []
+│   └── ... (hasta 3º_ESO_F)
+├── usedCodes: []
+└── admins (la administradora principal, si ya entró con Google)
 ```
 
 ✅ **¡Códigos subidos!**
@@ -282,34 +264,14 @@ Deberías ver:
 
 ### Cómo resetear:
 
-#### Opción A: Manual
-
-1. **Cambiar reglas temporalmente** a:
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-```
-Publicar
-
-2. **Firebase Console → Datos**
-3. Clic en **raíz** (stem27-breath-ii-default-rtdb)
-4. **⋮ → Eliminar** → Confirmar
-5. **⋮ → Importar JSON** → Seleccionar `codigos_firebase_XXXXXXXX.json`
-6. **Volver a poner reglas seguras** (las del Paso 3)
-
-#### Opción B: Script Automático
-
 ```bash
 python resetear_firebase.py
 ```
 
-Escribe `SI` para confirmar.
+- **Opción 1, completo** (nuevo curso): borra códigos, puntos, calificaciones y todas las claves de profesores con sus permisos, y sube los códigos nuevos. Solo se conserva la administradora principal.
+- **Opción 2, parcial** (después de las pruebas): borra solo calificaciones, puntos y códigos usados. Los códigos vuelven a valer y se conservan los profesores y sus clases.
 
-✅ **Todo vuelve a 0, códigos frescos**
+Los dos piden escribir `SI` y hacen antes una copia de seguridad. No hace falta tocar las reglas: el script entra con la clave de servicio.
 
 ---
 
@@ -353,30 +315,17 @@ Escribe `SI` para confirmar.
 **Causa:** Bug en código JavaScript antiguo
 
 **Solución:**
-1. Asegúrate de usar `index_FINAL_v2.html` (no versiones antiguas)
-2. Reimporta los códigos a Firebase
+1. Asegúrate de usar `index.html` de la raíz del repositorio (no las de `versiones/`)
+2. Vuelve a subir los códigos con `resetear_firebase.py`
 3. Verifica que el código NO tenga instrucciones de borrar
 
 ---
 
-### Problema 4: No puedo importar JSON
+### Problema 4: Quiero cambiar datos a mano
 
-**Síntoma:** Firebase no me deja importar
-
-**Causa:** Reglas muy restrictivas
-
-**Solución:**
-1. Cambiar TEMPORALMENTE a reglas abiertas:
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
-```
-2. Importar JSON
-3. Volver a reglas seguras (Paso 3)
+La consola de Firebase escribe con permisos de propietario: no hace falta abrir las reglas para editar
+o borrar un dato. Para calificaciones, usa mejor el panel (Como Administrador → Calificaciones), que ajusta
+solo los puntos del grupo y la lista de códigos usados.
 
 ---
 
@@ -428,6 +377,17 @@ Escribe `SI` para confirmar.
 ]
 ```
 
+### graded (Prácticas calificadas)
+```json
+"graded": { "3º_ESO_A": { "Grupo_2": { "T1": { "puntos": 3, "codigo": "ABC12345", "fecha": "..." } } } }
+```
+El primer código que canjea un equipo califica la práctica y bloquea sus otros dos códigos.
+
+### teachers, sessions y admins (Panel del profesorado)
+- `teachers/{clave}`: nombre, clases (materias y equipos) y, si lo tiene, `admin: true`.
+- `sessions/{uid}`: clave con la que ha entrado cada sesión anónima del panel.
+- `admins/{uid}`: la administradora principal (cuenta de Google).
+
 ---
 
 ## 🔐 Seguridad
@@ -444,8 +404,8 @@ Escribe `SI` para confirmar.
 
 ### ¿Qué NO protege?
 
-⚠️ Alguien técnico podría modificar puntos directamente
-⚠️ Alguien podría borrar toda la base de datos
+⚠️ Alguien técnico podría modificar los puntos de una clase directamente
+⚠️ Los códigos se pueden leer (decisión del proyecto). Las claves de profesores, no: solo los administradores
 
 **Pero:** Estas acciones son MUY evidentes y fáciles de detectar.
 
