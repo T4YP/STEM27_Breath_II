@@ -18,7 +18,8 @@ const CLASES = {
     '3º ESO B': 6,
     '3º ESO C': 7,
     '3º ESO D': 7,
-    '3º ESO E': 5
+    '3º ESO E': 5,
+    '3º ESO F': 7
 };
 
 // Materias y sus prácticas. "clave" es el prefijo de las claves de profesor.
@@ -51,4 +52,33 @@ function iniciarFirebase(conAuth) {
 function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, c =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Equipos de una "clase" del profesor: { '3º_ESO_A': [1,2,3], '3º_ESO_B': [4] }
+// -> [{ clase: '3º ESO A', n: 1 }, ...] en orden de grupo y equipo
+function equiposDeClase(equipos) {
+    const lista = [];
+    Object.keys(CLASES).forEach(c => {
+        const nums = (equipos || {})[claseKey(c)];
+        if (!nums) return;
+        Object.values(nums).map(Number).sort((a, b) => a - b).forEach(n => {
+            if (n >= 1 && n <= CLASES[c]) lista.push({ clase: c, n });
+        });
+    });
+    return lista;
+}
+
+// Resumen legible: "3º A (todo) · 3º B (1, 2, 3)"
+function resumenEquipos(equipos) {
+    return Object.keys(CLASES).filter(c => (equipos || {})[claseKey(c)]).map(c => {
+        const nums = Object.values(equipos[claseKey(c)]).map(Number).sort((a, b) => a - b);
+        const corto = c.replace(' ESO', '');
+        return nums.length === CLASES[c] ? `${corto} (todo)` : `${corto} (${nums.join(', ')})`;
+    }).join(' · ');
+}
+
+// Un profesor puede entrar si tiene nombre y al menos una clase con materia y equipos
+function profesorActivo(p) {
+    return !!(p && p.nombre && Object.values(p.clases || {}).some(cl =>
+        (cl.materias || []).length && equiposDeClase(cl.equipos).length));
 }

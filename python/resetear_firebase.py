@@ -9,14 +9,15 @@ Al ejecutarlo pregunta qué reseteo quieres hacer:
 
 1. RESETEO COMPLETO (nuevo curso)
    Borra códigos, puntos, calificaciones y TODAS las claves de profesores con sus
-   asignaciones, y sube los códigos nuevos del último codigos_firebase_*.json.
-   Se conservan solo los administradores (nodo admins), para poder seguir
-   entrando en admin.html y generar las claves nuevas.
+   asignaciones y sus permisos de administrador, y sube los códigos nuevos del
+   último codigos_firebase_*.json. Solo se conserva la administradora principal
+   (cuenta de Google del nodo admins), para poder entrar en panel.html y generar
+   las claves nuevas.
 
 2. RESETEO PARCIAL (para pruebas)
    Borra solo las correcciones: calificaciones de las prácticas, puntos de las
    clases y códigos usados. Los códigos vuelven a valer. Se conservan los
-   códigos, los profesores, los equipos y todo lo demás.
+   códigos, los profesores (con sus permisos), los equipos y todo lo demás.
 """
 
 import json
@@ -89,9 +90,9 @@ def borrar_todo():
     print("\n🗑️  Borrando todos los datos...")
     try:
         # Se borra todo menos los administradores (admins)
-        for nodo in ['validCodes', 'courses', 'usedCodes', 'graded', 'teachers']:
+        for nodo in ['validCodes', 'courses', 'usedCodes', 'graded', 'teachers', 'sessions']:
             db.reference(nodo).delete()
-        print("   ✓ Borrados códigos, puntos, calificaciones y profesores (los administradores se conservan)")
+        print("   ✓ Borrados códigos, puntos, calificaciones, profesores y sus permisos (se conserva la administradora principal)")
         return True
     except Exception as e:
         print(f"   ❌ ERROR al borrar: {e}")
@@ -133,7 +134,8 @@ def subir_codigos_frescos():
             '3º_ESO_B': 0,
             '3º_ESO_C': 0,
             '3º_ESO_D': 0,
-            '3º_ESO_E': 0
+            '3º_ESO_E': 0,
+            '3º_ESO_F': 0
         }
         courses_ref = ref.child('courses')
         courses_ref.set(courses_data)
@@ -199,7 +201,8 @@ def verificar():
             n_calif = sum(len(acts) for grupos in graded.values() for acts in grupos.values())
             print(f"   ✓ Prácticas calificadas: {n_calif}")
             print(f"   ✓ Claves de profesor: {len(data.get('teachers', {}))}")
-            print(f"   ✓ Administradores: {len(data.get('admins', {}))}")
+            print(f"   ✓ Profesores administradores: {sum(1 for t in data.get('teachers', {}).values() if t.get('admin'))}")
+            print(f"   ✓ Administradora principal (Google): {len(data.get('admins', {}))}")
             
             # Verificar que todos los puntos están en 0
             todos_en_cero = all(puntos == 0 for puntos in courses.values())
@@ -226,8 +229,8 @@ if __name__ == "__main__":
     print("=" * 70)
     print("\n¿Qué quieres hacer?")
     print("   1. RESETEO COMPLETO (nuevo curso): borra códigos, puntos, calificaciones")
-    print("      y TODAS las claves de profesores; sube los códigos nuevos.")
-    print("      Se conservan solo los administradores.")
+    print("      y TODAS las claves de profesores con sus permisos; sube los códigos nuevos.")
+    print("      Se conserva solo la administradora principal (cuenta de Google).")
     print("   2. RESETEO PARCIAL (pruebas): borra solo las correcciones")
     print("      (calificaciones, puntos y códigos usados). Se conservan los códigos,")
     print("      los profesores, los equipos y todo lo demás.")
@@ -275,7 +278,7 @@ if __name__ == "__main__":
         print("\nTu Firebase ahora tiene:")
         print("  • Códigos frescos sin usar")
         print("  • Todos los puntos en 0 y ninguna práctica calificada")
-        print("  • Ninguna clave de profesor: genera las nuevas en admin.html")
+        print("  • Ninguna clave de profesor: genera las nuevas en panel.html")
     else:
         print("\nTu Firebase ahora tiene:")
         print("  • Los mismos códigos, todos sin usar")

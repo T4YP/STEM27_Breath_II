@@ -396,7 +396,7 @@
         const db = firebase.database();
         if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') db.useEmulator('127.0.0.1', 9000);
         
-        const allCourses = ['3º ESO A', '3º ESO B', '3º ESO C', '3º ESO D', '3º ESO E'];
+        const allCourses = ['3º ESO A', '3º ESO B', '3º ESO C', '3º ESO D', '3º ESO E', '3º ESO F'];
         
         // ===== CONFIGURACIÓN DE NORMALIZACIÓN =====
         // Define cuántos grupos tiene cada clase
@@ -405,11 +405,12 @@
             '3º ESO B': 6,
             '3º ESO C': 7,
             '3º ESO D': 7,
-            '3º ESO E': 5
+            '3º ESO E': 5,
+            '3º ESO F': 7
         };
         
         // Calcula el factor de normalización para cada clase
-        // Las clases de 7 equipos (C, D) tendrán factor 7/7 = 1.0
+        // Las clases de 7 equipos (C, D, F) tendrán factor 7/7 = 1.0
         // Las clases de 6 equipos (A, B) tendrán factor 7/6 = 1.167
         // La clase de 5 equipos (E) tendrá factor 7/5 = 1.4
         const maxGroups = Math.max(...Object.values(courseGroups));

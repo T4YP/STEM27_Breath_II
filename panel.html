@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathe - Panel del profesorado</title>
+    <link rel="stylesheet" href="css/breathe-panel.css">
+    <style>
+        .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+        .tabs .chip { font-size: 1em; }
+        td input[type=text] { padding: 8px; font-size: 0.95em; }
+        .checks { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 0.95em; }
+        .checks label { display: inline-flex; align-items: center; gap: 4px; color: white; font-weight: normal; margin: 0; cursor: pointer; }
+        .clave { font-family: Consolas, 'Courier New', monospace; font-weight: bold; letter-spacing: 1px; color: #ffd700; white-space: nowrap; }
+        .estado-ok { color: #7dffb0; } .estado-no { color: #ffb36b; }
+        .cods { font-family: Consolas, 'Courier New', monospace; font-size: 0.95em; line-height: 1.5; }
+        .cods .usado { color: #ff4d4d; font-weight: bold; }
+        .acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+        .acciones button, td button { padding: 7px 10px; font-size: 0.9em; }
+        h3 { color: #5dade2; margin: 20px 0 8px; }
+        .sep { border: none; border-top: 1px solid rgba(255,255,255,0.15); margin: 22px 0; }
+        .clase-ed { background: rgba(10, 0, 21, 0.45); border: 1px solid rgba(138, 43, 226, 0.6); border-radius: 12px; padding: 14px; margin-top: 12px; }
+        .grupo-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0; }
+        .grupo-fila .gnom { width: 80px; font-weight: bold; color: #ffd700; }
+        .grupo-fila .todo { color: #5dade2; }
+        .resumen { font-size: 0.9em; opacity: 0.9; }
+        .admin-tag { background: #8a2be2; padding: 2px 8px; border-radius: 8px; font-size: 0.8em; font-weight: bold; }
+        #impresion { display: none; }
+        @media print {
+            #app { display: none !important; }
+            #impresion { display: block; color: black; }
+            #impresion h2 { color: black; }
+            #impresion td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <header>
+        <h1>BREATHE · PROFESORADO</h1>
+        <p class="subtitle">Mars Colony 2057 · Códigos y calificaciones de las prácticas</p>
+    </header>
+
+    <!-- ================= Entrada ================= -->
+    <div class="card" id="pasoEntrada">
+        <h2>🔑 Entra con tu clave</h2>
+        <form id="formClave">
+            <label for="clave">Clave de profesor</label>
+            <input type="password" id="clave" autocomplete="off" placeholder="Ej: TEC-7K3P9QXM" style="text-transform: uppercase;">
+            <button type="submit" class="mt">Entrar</button>
+        </form>
+        <div id="msgEntrada"></div>
+        <hr class="sep">
+        <button class="sec" id="loginGoogle">Administradora principal: entrar con Google</button>
+    </div>
+
+    <!-- ================= Panel ================= -->
+    <div id="panel" class="oculto">
+        <div class="barra card">
+            <div class="tabs">
+                <div class="chip" data-tab="tabProfe" id="chipProfe">👩‍🏫 Profesor</div>
+                <div class="chip" data-tab="tabAdmin" id="chipAdmin">🛠️ Administrador</div>
+            </div>
+            <div><span id="quien" class="quien"></span> <button class="sec" id="salir">Salir</button></div>
+        </div>
+
+        <!-- ===== Pestaña Profesor ===== -->
+        <div id="tabProfe" class="oculto">
+            <div class="card">
+                <div class="row">
+                    <div><label for="pClase">Clase</label><select id="pClase"></select></div>
+                    <div><label for="pMateria">Materia</label><select id="pMateria"></select></div>
+                </div>
+                <div class="mt"><label>¿Qué práctica vas a calificar?</label><div class="chips" id="pPracticas"></div></div>
+            </div>
+            <div class="card oculto" id="pEquiposCard">
+                <h2 id="pTitulo"></h2>
+                <p class="msg info">Elige la puntuación de cada equipo y dale el código que aparece. Mientras el equipo no lo canjee puedes cambiar la puntuación.
+                    Las filas en rojo ya están calificadas: el equipo canjeó ese código y la práctica no se puede volver a calificar. Para cambiarla, habla con un administrador.</p>
+                <table class="mt">
+                    <thead><tr><th>Equipo</th><th>Puntuación</th><th>Código</th></tr></thead>
+                    <tbody id="pEquipos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== Pestaña Administrador ===== -->
+        <div id="tabAdmin" class="oculto">
+            <div class="card">
+                <div class="tabs">
+                    <div class="chip activo" data-sub="subProfes">Profesores</div>
+                    <div class="chip" data-sub="subNotas">Calificaciones</div>
+                </div>
+            </div>
+
+            <!-- Profesores -->
+            <div id="subProfes" class="card">
+                <h2>Claves del profesorado</h2>
+                <p>Pulsa <strong>Editar</strong> en una clave para poner el nombre del profesor y sus clases. Una clase puede ser un grupo entero o un desdoble con equipos de uno o varios grupos, y tiene sus materias.
+                   Solo pueden entrar las claves con nombre y al menos una clase con materia y equipos.</p>
+                <div class="barra mt">
+                    <div>
+                        <button id="generar">Generar las claves (10 por materia)</button>
+                        <button class="sec" id="imprimir">🖨️ Imprimir claves asignadas</button>
+                    </div>
+                </div>
+                <div id="msgProfes"></div>
+                <div id="editor" class="oculto"></div>
+                <div id="tablaProfes"></div>
+            </div>
+
+            <!-- Calificaciones -->
+            <div id="subNotas" class="card oculto">
+                <h2>Revisar y modificar calificaciones</h2>
+                <div class="row">
+                    <div><label for="nGrupo">Grupo</label><select id="nGrupo"></select></div>
+                    <div><label for="nMateria">Materia</label><select id="nMateria"></select></div>
+                </div>
+                <div class="mt"><label>Práctica</label><div class="chips" id="nPracticas"></div></div>
+                <div id="msgNotas"></div>
+                <table class="mt oculto" id="tablaNotas">
+                    <thead><tr><th>Equipo</th><th>Estado</th><th>Códigos</th><th>Acciones</th></tr></thead>
+                    <tbody id="nEquipos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="impresion"></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="js/breathe-config.js"></script>
+<script>
+    const db = iniciarFirebase(true);
+    const auth = firebase.auth();
+    const $ = id => document.getElementById(id);
+    const mostrar = id => $(id).classList.remove('oculto');
+    const ocultar = id => $(id).classList.add('oculto');
+    const msg = (id, tipo, texto) => { $(id).innerHTML = texto ? `<div class="msg ${tipo}">${texto}</div>` : ''; };
+    const plural = p => p === 1 ? 'punto' : 'puntos';
+
+    // Quién ha entrado
+    let yo = null;   // { tipo: 'principal' | 'clave', clave, nombre, admin, clases }
+
+    // La sesión dura lo que la pestaña: en un ordenador compartido no se queda abierta
+    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+
+    // ================= Entrada =================
+    $('formClave').addEventListener('submit', async e => {
+        e.preventDefault();
+        const clave = $('clave').value.trim().toUpperCase();
+        if (!clave) return;
+        msg('msgEntrada', '', '');
+        try {
+            const t = (await db.ref('teachers/' + clave).once('value')).val();
+            if (!t) { msg('msgEntrada', 'error', '❌ Esa clave no existe. Revísala o pregunta a un administrador.'); return; }
+            if (!t.admin && !profesorActivo(t)) {
+                msg('msgEntrada', 'error', '⏳ Tu clave todavía no está configurada. Un administrador tiene que asignarte nombre y clases.');
+                return;
+            }
+            entrandoConClave = true;
+            const cred = await auth.signInAnonymously();
+            await db.ref('sessions/' + cred.user.uid).set(clave);
+            await entrarConClave(clave);
+        } catch (err) {
+            console.error(err);
+            entrandoConClave = false;
+            msg('msgEntrada', 'error', '❌ No se ha podido entrar: ' + esc(err.message));
+        }
+    });
+
+    $('loginGoogle').addEventListener('click', async () => {
+        msg('msgEntrada', '', '');
+        try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+        catch (err) { console.error(err); msg('msgEntrada', 'error', '❌ No se ha podido entrar: ' + esc(err.message)); }
+    });
+
+    $('salir').addEventListener('click', async () => {
+        try { if (auth.currentUser && auth.currentUser.isAnonymous) await db.ref('sessions/' + auth.currentUser.uid).remove(); } catch (e) { }
+        await auth.signOut();
+        location.reload();
+    });
+
+    let arrancado = false, entrandoConClave = false;
+    auth.onAuthStateChanged(async user => {
+        if (!user || arrancado) return;
+        try {
+            if (user.isAnonymous) {
+                // Recargar la pestaña: recuperamos la clave de la sesión
+                if (entrandoConClave) return;   // lo termina el formulario
+                const clave = (await db.ref('sessions/' + user.uid).once('value')).val();
+                if (clave && !yo) await entrarConClave(clave);
+                return;
+            }
+            const esPrincipal = (await db.ref('admins/' + user.uid).once('value')).val() === true;
+            if (!esPrincipal) {
+                msg('msgEntrada', 'error', `Has entrado como <strong>${esc(user.email)}</strong>, pero esta cuenta no es la administradora principal.<br>
+                    Para autorizarla, en la consola de Firebase ve a <em>Realtime Database &gt; Datos</em>, crea el nodo <code>admins</code>
+                    y dentro una entrada con nombre <code>${esc(user.uid)}</code> y valor <code>true</code>. Después recarga esta página.`);
+                await auth.signOut();
+                return;
+            }
+            yo = { tipo: 'principal', nombre: user.email, admin: true, clases: {} };
+            abrirPanel();
+        } catch (err) { console.error(err); }
+    });
+
+    async function entrarConClave(clave) {
+        const t = (await db.ref('teachers/' + clave).once('value')).val();
+        if (!t) { await auth.signOut(); return; }
+        yo = { tipo: 'clave', clave, nombre: t.nombre || clave, admin: t.admin === true, clases: t.clases || {} };
+        abrirPanel();
+    }
+
+    function abrirPanel() {
+        arrancado = true;
+        ocultar('pasoEntrada'); mostrar('panel');
+        $('quien').innerHTML = esc(yo.nombre) + (yo.tipo === 'principal' ? ' <span class="admin-tag">PRINCIPAL</span>' : yo.admin ? ' <span class="admin-tag">ADMIN</span>' : '');
+        const tieneProfe = yo.tipo === 'clave' && profesorActivo(yo);
+        $('chipProfe').classList.toggle('oculto', !tieneProfe);
+        $('chipAdmin').classList.toggle('oculto', !yo.admin);
+        if (tieneProfe) prepararProfe();
+        if (yo.admin) { cargarProfes(); prepararNotas(); }
+        elegirTab(tieneProfe ? 'tabProfe' : 'tabAdmin');
+    }
+
+    function elegirTab(id) {
+        document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('activo', x.dataset.tab === id));
+        ['tabProfe', 'tabAdmin'].forEach(t => $(t).classList.toggle('oculto', t !== id));
+    }
+    document.querySelectorAll('[data-tab]').forEach(t => t.addEventListener('click', () => elegirTab(t.dataset.tab)));
+    document.querySelectorAll('[data-sub]').forEach(t => t.addEventListener('click', () => {
+        document.querySelectorAll('[data-sub]').forEach(x => x.classList.toggle('activo', x === t));
+        ['subProfes', 'subNotas'].forEach(id => $(id).classList.toggle('oculto', id !== t.dataset.sub));
+    }));
+
+    // ================= Datos compartidos: códigos y calificaciones por grupo =================
+    const codigos = {};     // clase -> grupo -> actividad -> puntos -> { codigo, usado }
+    const calif = {};       // clase -> grupo -> actividad -> { puntos, codigo, ... }
+    const escuchando = {};
+    let alCambiar = [];     // funciones que repintan cuando cambia una calificación
+
+    async function cargarGrupo(clase) {
+        if (codigos[clase]) return;
+        const snap = await db.ref('validCodes').orderByChild('clase').equalTo(clase).once('value');
+        const c = {};
+        snap.forEach(ch => {
+            const d = ch.val();
+            ((c[d.grupo] = c[d.grupo] || {})[d.actividad] = c[d.grupo][d.actividad] || {})[d.puntos] = { codigo: ch.key, usado: d.usado === true };
+        });
+        codigos[clase] = c;
+        if (!escuchando[clase]) {
+            escuchando[clase] = true;
+            db.ref('graded/' + claseKey(clase)).on('value', s => { calif[clase] = s.val() || {}; alCambiar.forEach(f => f()); });
+            await new Promise(r => db.ref('graded/' + claseKey(clase)).once('value', () => r()));
+        }
+    }
+    const codigoDe = (clase, n, act, p) => ((((codigos[clase] || {})[grupoKey(n)] || {})[act] || {})[p]) || null;
+    const califDe = (clase, n, act) => (((calif[clase] || {})[grupoKey(n)] || {})[act]) || null;
+
+    // ================= Pestaña Profesor =================
+    let pSel = {};   // 'clase|n' -> puntos elegidos
+    let pPractica = null;
+
+    function prepararProfe() {
+        const clases = Object.entries(yo.clases).filter(([, cl]) => (cl.materias || []).length && equiposDeClase(cl.equipos).length);
+        $('pClase').innerHTML = (clases.length > 1 ? '<option value="">-- Elige la clase --</option>' : '') +
+            clases.map(([id, cl]) => `<option value="${esc(id)}">${esc(cl.nombre || resumenEquipos(cl.equipos))}</option>`).join('');
+        $('pClase').onchange = () => { pintarMateriasProfe(); };
+        $('pMateria').onchange = cambioProfe;
+        pintarMateriasProfe();
+        alCambiar.push(() => { if (pPractica) pintarProfe(); });
+    }
+    function pintarMateriasProfe() {
+        const cl = yo.clases[$('pClase').value];
+        const mats = cl ? (cl.materias || []).filter(m => MATERIAS[m]) : [];
+        $('pMateria').innerHTML = (mats.length > 1 ? '<option value="">-- Elige la materia --</option>' : '') +
+            mats.map(m => `<option value="${m}">${esc(MATERIAS[m].nombre)}</option>`).join('');
+        cambioProfe();
+    }
+    function cambioProfe() {
+        pPractica = null; ocultar('pEquiposCard');
+        const m = $('pMateria').value, cl = yo.clases[$('pClase').value];
+        if (!m || !cl) { $('pPracticas').innerHTML = '<span style="opacity:.7">Elige primero la clase y la materia.</span>'; return; }
+        $('pPracticas').innerHTML = MATERIAS[m].actividades.map(a => `<div class="chip" data-act="${a}">${a}</div>`).join('');
+        document.querySelectorAll('#pPracticas .chip').forEach(ch => ch.addEventListener('click', () => elegirPracticaProfe(ch.dataset.act)));
+    }
+    async function elegirPracticaProfe(act) {
+        pPractica = act; pSel = {};
+        document.querySelectorAll('#pPracticas .chip').forEach(ch => ch.classList.toggle('activo', ch.dataset.act === act));
+        const cl = yo.clases[$('pClase').value];
+        $('pTitulo').textContent = `${cl.nombre || resumenEquipos(cl.equipos)} · ${MATERIAS[$('pMateria').value].nombre} · Práctica ${act}`;
+        mostrar('pEquiposCard');
+        $('pEquipos').innerHTML = '<tr><td colspan="3">Cargando…</td></tr>';
+        try {
+            const eqs = equiposDeClase(cl.equipos);
+            for (const c of [...new Set(eqs.map(e => e.clase))]) await cargarGrupo(c);
+            pintarProfe();
+        } catch (e) {
+            console.error(e);
+            $('pEquipos').innerHTML = '<tr><td colspan="3"><div class="msg error">❌ No se han podido cargar los códigos.</div></td></tr>';
+        }
+    }
+    function pintarProfe() {
+        const cl = yo.clases[$('pClase').value];
+        if (!cl || !pPractica) return;
+        const eqs = equiposDeClase(cl.equipos);
+        const variosGrupos = new Set(eqs.map(e => e.clase)).size > 1;
+        $('pEquipos').innerHTML = eqs.map(({ clase, n }) => {
+            const id = clase + '|' + n;
+            const cal = califDe(clase, n, pPractica);
+            const elegido = cal ? cal.puntos : pSel[id];
+            const botones = [1, 2, 3].map(p =>
+                `<button data-id="${esc(id)}" data-p="${p}" class="${elegido === p ? 'sel' : ''}" ${cal ? 'disabled' : ''}>${p} ${p === 1 ? 'pto' : 'ptos'}</button>`).join('');
+            let cod = '<span style="opacity:.6">Elige una puntuación</span>';
+            if (cal) cod = `<span class="codigo usado">${esc(cal.codigo)}</span><span class="etiqueta">🔒 Código ya canjeado · práctica calificada con ${cal.puntos} ${plural(cal.puntos)}</span>`;
+            else if (elegido) {
+                const c = codigoDe(clase, n, pPractica, elegido);
+                cod = c ? `<span class="codigo">${esc(c.codigo)}</span>` : '<span class="etiqueta">Falta este código en la base de datos</span>';
+            }
+            const nombre = (variosGrupos ? `${esc(clase.replace(' ESO', ''))} · ` : '') + `Equipo ${n}`;
+            return `<tr class="${cal ? 'calificada' : ''}"><td><strong>${nombre}</strong></td><td><div class="puntos">${botones}</div></td><td>${cod}</td></tr>`;
+        }).join('');
+        document.querySelectorAll('#pEquipos button[data-p]').forEach(b =>
+            b.addEventListener('click', () => { pSel[b.dataset.id] = Number(b.dataset.p); pintarProfe(); }));
+    }
+
+    // ================= Pestaña Administrador: profesores =================
+    let profes = {};
+    const esPrincipal = () => yo && yo.tipo === 'principal';
+
+    function claveNueva(prefijo, usadas) {
+        const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let c;
+        do {
+            const r = crypto.getRandomValues(new Uint32Array(8));
+            c = prefijo + '-' + Array.from(r, x => letras[x % letras.length]).join('');
+        } while (usadas.has(c));
+        return c;
+    }
+
+    async function cargarProfes() {
+        try { profes = (await db.ref('teachers').once('value')).val() || {}; pintarProfes(); }
+        catch (e) { console.error(e); msg('msgProfes', 'error', '❌ No se han podido leer los profesores.'); }
+    }
+
+    $('generar').addEventListener('click', async () => {
+        const usadas = new Set(Object.keys(profes));
+        const nuevas = {};
+        Object.values(MATERIAS).forEach(m => {
+            const yaHay = Object.keys(profes).filter(k => k.startsWith(m.clave + '-')).length;
+            for (let i = yaHay; i < PROFESORES_POR_MATERIA; i++) {
+                const c = claveNueva(m.clave, usadas); usadas.add(c);
+                nuevas[c] = { nombre: '', activo: false };
+            }
+        });
+        const n = Object.keys(nuevas).length;
+        if (!n) { msg('msgProfes', 'info', 'Ya hay 10 claves de cada materia.'); return; }
+        try {
+            await db.ref('teachers').update(nuevas);
+            Object.assign(profes, nuevas); pintarProfes();
+            msg('msgProfes', 'ok', `✅ ${n} claves nuevas generadas.`);
+        } catch (e) { console.error(e); msg('msgProfes', 'error', '❌ No se han podido guardar las claves.'); }
+    });
+
+    function pintarProfes() {
+        const claves = Object.keys(profes);
+        $('generar').textContent = claves.length ? 'Completar hasta 10 claves por materia' : 'Generar las claves (10 por materia)';
+        if (!claves.length) { $('tablaProfes').innerHTML = '<p class="mt" style="opacity:.75">Todavía no hay claves. Pulsa "Generar las claves".</p>'; return; }
+        let html = '';
+        Object.values(MATERIAS).forEach(m => {
+            const deEsta = claves.filter(k => k.startsWith(m.clave + '-')).sort();
+            if (!deEsta.length) return;
+            html += `<h3>${esc(m.nombre)}</h3><table><thead><tr><th>Clave</th><th>Nombre</th><th>Clases</th><th>Admin.</th><th>Estado</th><th></th></tr></thead><tbody>`;
+            deEsta.forEach(k => {
+                const p = profes[k];
+                const clases = Object.values(p.clases || {});
+                const resumen = clases.length ? clases.map(cl => `<div><strong>${esc(cl.nombre || 'Clase')}</strong>: ${esc((cl.materias || []).join(', '))} · ${esc(resumenEquipos(cl.equipos))}</div>`).join('') : '<span style="opacity:.6">—</span>';
+                const ok = profesorActivo(p);
+                const adminCelda = esPrincipal()
+                    ? `<input type="checkbox" class="f-admin" data-clave="${esc(k)}" ${p.admin ? 'checked' : ''} title="Dar permiso de administrador">`
+                    : (p.admin ? '<span class="admin-tag">ADMIN</span>' : '');
+                html += `<tr><td class="clave">${esc(k)}</td><td>${esc(p.nombre) || '<span style="opacity:.6">Sin asignar</span>'}</td>
+                    <td class="resumen">${resumen}</td><td>${adminCelda}</td>
+                    <td class="${ok ? 'estado-ok' : 'estado-no'}">${ok ? '✔ Confirmado' : 'Pendiente'}</td>
+                    <td><button class="sec" data-editar="${esc(k)}">Editar</button></td></tr>`;
+            });
+            html += '</tbody></table>';
+        });
+        $('tablaProfes').innerHTML = html;
+        document.querySelectorAll('[data-editar]').forEach(b => b.addEventListener('click', () => abrirEditor(b.dataset.editar)));
+        document.querySelectorAll('.f-admin').forEach(ch => ch.addEventListener('change', () => cambiarAdmin(ch.dataset.clave, ch.checked, ch)));
+    }
+
+    // Solo la administradora principal: dar o quitar permiso de administrador a una clave
+    async function cambiarAdmin(clave, valor, casilla) {
+        try {
+            await db.ref(`teachers/${clave}/admin`).set(valor ? true : null);
+            if (valor) profes[clave].admin = true; else delete profes[clave].admin;
+            msg('msgProfes', 'ok', `✅ ${esc(clave)} ${valor ? 'ahora es administrador' : 'ya no es administrador'}.`);
+        } catch (e) {
+            console.error(e); casilla.checked = !valor;
+            msg('msgProfes', 'error', '❌ No se ha podido cambiar el permiso.');
+        }
+    }
+
+    // ---------- Editor de un profesor ----------
+    let edClave = null, edClases = {};
+
+    function abrirEditor(clave) {
+        edClave = clave;
+        const p = profes[clave] || {};
+        edClases = JSON.parse(JSON.stringify(p.clases || {}));
+        if (!Object.keys(edClases).length) edClases[nuevoId()] = { nombre: '', materias: [], equipos: {} };
+        pintarEditor(p.nombre || '');
+        mostrar('editor');
+        $('editor').scrollIntoView({ behavior: 'smooth' });
+    }
+    const nuevoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function pintarEditor(nombre) {
+        let html = `<div class="clase-ed" style="border-color:#ffd700"><h2>Editar <span class="clave">${esc(edClave)}</span></h2>
+            <label for="edNombre">Nombre del profesor</label><input type="text" id="edNombre" value="${esc(nombre)}" placeholder="Nombre y apellidos">
+            <h3>Clases</h3>`;
+        Object.entries(edClases).forEach(([id, cl], i) => {
+            html += `<div class="clase-ed" data-cid="${id}">
+                <div class="barra"><strong>Clase ${i + 1}</strong><button class="peligro" data-quitar="${id}">Quitar clase</button></div>
+                <div class="row mt">
+                    <div><label>Nombre de la clase</label><input type="text" class="cl-nombre" value="${esc(cl.nombre || '')}" placeholder="Ej: 3º A o Desdoble TEC 1"></div>
+                    <div><label>Materias</label><div class="checks">${Object.entries(MATERIAS).map(([a, m]) =>
+                        `<label><input type="checkbox" class="cl-mat" value="${a}" ${(cl.materias || []).includes(a) ? 'checked' : ''}>${esc(m.nombre)}</label>`).join('')}</div></div>
+                </div>
+                <label class="mt">Equipos</label>` +
+                Object.entries(CLASES).map(([c, num]) => {
+                    const sel = Object.values((cl.equipos || {})[claseKey(c)] || {}).map(Number);
+                    return `<div class="grupo-fila" data-grupo="${esc(c)}"><span class="gnom">${esc(c.replace(' ESO', ''))}</span>
+                        <label class="todo checks"><input type="checkbox" class="cl-todo" ${sel.length === num ? 'checked' : ''}> Todo el grupo</label>
+                        <span class="checks">${Array.from({ length: num }, (_, j) => j + 1).map(n =>
+                            `<label><input type="checkbox" class="cl-eq" value="${n}" ${sel.includes(n) ? 'checked' : ''}>${n}</label>`).join('')}</span></div>`;
+                }).join('') + `</div>`;
+        });
+        html += `<div class="barra mt"><button class="sec" id="edAnadir">+ Añadir clase</button>
+                 <div><button class="sec" id="edCancelar">Cancelar</button> <button id="edGuardar">💾 Guardar</button></div></div>
+                 <div id="msgEditor"></div></div>`;
+        $('editor').innerHTML = html;
+        // "Todo el grupo" marca o desmarca todos sus equipos
+        document.querySelectorAll('#editor .grupo-fila').forEach(f => {
+            const todo = f.querySelector('.cl-todo'), eqs = [...f.querySelectorAll('.cl-eq')];
+            todo.addEventListener('change', () => eqs.forEach(e => e.checked = todo.checked));
+            eqs.forEach(e => e.addEventListener('change', () => todo.checked = eqs.every(x => x.checked)));
+        });
+        document.querySelectorAll('[data-quitar]').forEach(b => b.addEventListener('click', () => {
+            leerEditor(); delete edClases[b.dataset.quitar]; pintarEditor($('edNombre').value);
+        }));
+        $('edAnadir').addEventListener('click', () => {
+            leerEditor(); edClases[nuevoId()] = { nombre: '', materias: [], equipos: {} }; pintarEditor($('edNombre').value);
+        });
+        $('edCancelar').addEventListener('click', () => { ocultar('editor'); edClave = null; });
+        $('edGuardar').addEventListener('click', guardarEditor);
+    }
+
+    function leerEditor() {
+        document.querySelectorAll('#editor [data-cid]').forEach(div => {
+            const equipos = {};
+            div.querySelectorAll('.grupo-fila').forEach(f => {
+                const nums = [...f.querySelectorAll('.cl-eq:checked')].map(x => Number(x.value));
+                if (nums.length) equipos[claseKey(f.dataset.grupo)] = nums;
+            });
+            edClases[div.dataset.cid] = {
+                nombre: div.querySelector('.cl-nombre').value.trim(),
+                materias: [...div.querySelectorAll('.cl-mat:checked')].map(x => x.value),
+                equipos
+            };
+        });
+    }
+
+    async function guardarEditor() {
+        leerEditor();
+        const nombre = $('edNombre').value.trim();
+        const avisos = [];
+        // Las clases que se han dejado en blanco no se guardan
+        Object.keys(edClases).forEach(id => {
+            const cl = edClases[id];
+            if (!cl.nombre && !cl.materias.length && !equiposDeClase(cl.equipos).length) delete edClases[id];
+        });
+        Object.values(edClases).forEach((cl, i) => {
+            if (!cl.nombre) cl.nombre = resumenEquipos(cl.equipos) || `Clase ${i + 1}`;
+            if (!cl.materias.length) avisos.push(`${cl.nombre}: falta la materia`);
+            if (!equiposDeClase(cl.equipos).length) avisos.push(`${cl.nombre}: faltan los equipos`);
+        });
+        const p = profes[edClave] || {};
+        const datos = { nombre, clases: edClases };
+        if (p.admin) datos.admin = true;   // el permiso de administrador no se toca aquí
+        datos.activo = profesorActivo(datos);
+        try {
+            await db.ref('teachers/' + edClave).set(datos);
+            profes[edClave] = datos;
+            if (yo.tipo === 'clave' && yo.clave === edClave) { yo.clases = edClases; yo.nombre = nombre || yo.nombre; prepararProfe(); }
+            pintarProfes(); ocultar('editor');
+            msg('msgProfes', avisos.length || !nombre ? 'info' : 'ok', `✅ ${esc(edClave)} guardado` + (datos.activo ? ' y confirmado.' : ', pero todavía no puede entrar.') +
+                (!nombre ? '<br>⚠️ Falta el nombre.' : '') + (avisos.length ? '<br>⚠️ ' + avisos.map(esc).join('<br>⚠️ ') : ''));
+        } catch (e) { console.error(e); msg('msgEditor', 'error', '❌ No se ha podido guardar.'); }
+    }
+
+    $('imprimir').addEventListener('click', () => {
+        const filas = Object.entries(profes).filter(([, p]) => profesorActivo(p) || p.admin).sort((a, b) => (a[1].nombre || '').localeCompare(b[1].nombre || ''));
+        if (!filas.length) { msg('msgProfes', 'info', 'Todavía no hay profesores confirmados.'); return; }
+        $('impresion').innerHTML = `<h2>BREATHE · Claves del profesorado</h2><p>Panel: panel.html</p><table class="mt">
+            <thead><tr><th>Profesor</th><th>Clave</th><th>Clases</th></tr></thead><tbody>` +
+            filas.map(([k, p]) => `<tr><td>${esc(p.nombre)}${p.admin ? ' (administrador)' : ''}</td><td><strong>${esc(k)}</strong></td><td>${
+                Object.values(p.clases || {}).map(cl => esc(`${cl.nombre}: ${(cl.materias || []).join(', ')} · ${resumenEquipos(cl.equipos)}`)).join('<br>')}</td></tr>`).join('') +
+            '</tbody></table>';
+        window.print();
+    });
+
+    // ================= Pestaña Administrador: calificaciones =================
+    let nPractica = null;
+
+    function prepararNotas() {
+        $('nGrupo').innerHTML = '<option value="">-- Elige el grupo --</option>' +
+            Object.keys(CLASES).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        $('nMateria').innerHTML = '<option value="">-- Elige la materia --</option>' +
+            Object.entries(MATERIAS).map(([a, m]) => `<option value="${a}">${esc(m.nombre)}</option>`).join('');
+        $('nGrupo').onchange = cambioNotas; $('nMateria').onchange = cambioNotas;
+        alCambiar.push(() => { if (nPractica) pintarNotas(); });
+    }
+    function cambioNotas() {
+        nPractica = null; ocultar('tablaNotas'); msg('msgNotas', '', '');
+        const m = $('nMateria').value, c = $('nGrupo').value;
+        if (!m || !c) { $('nPracticas').innerHTML = '<span style="opacity:.7">Elige el grupo y la materia.</span>'; return; }
+        $('nPracticas').innerHTML = MATERIAS[m].actividades.map(a => `<div class="chip" data-act="${a}">${a}</div>`).join('');
+        document.querySelectorAll('#nPracticas .chip').forEach(ch => ch.addEventListener('click', async () => {
+            document.querySelectorAll('#nPracticas .chip').forEach(x => x.classList.toggle('activo', x === ch));
+            nPractica = ch.dataset.act;
+            await cargarGrupo(c);
+            mostrar('tablaNotas'); pintarNotas();
+        }));
+    }
+    function pintarNotas() {
+        const clase = $('nGrupo').value;
+        if (!clase || !nPractica) return;
+        const filas = [];
+        for (let n = 1; n <= CLASES[clase]; n++) {
+            const cal = califDe(clase, n, nPractica);
+            const estado = cal ? `<strong style="color:#ff9b9b">Calificada: ${cal.puntos} ${plural(cal.puntos)}</strong>` +
+                                 (cal.modificado ? '<span class="etiqueta">Modificada por un administrador</span>' : '')
+                               : '<span style="opacity:.7">Sin calificar</span>';
+            const lista = [1, 2, 3].map(p => {
+                const c = codigoDe(clase, n, nPractica, p);
+                const cod = c ? c.codigo : '—';
+                return `<div>${p} → <span class="${cal && cal.codigo === cod ? 'usado' : ''}">${esc(cod)}</span></div>`;
+            }).join('');
+            const acciones = cal ? `<div class="acciones">${[1, 2, 3].filter(p => p !== cal.puntos).map(p =>
+                    `<button data-acc="cambiar" data-n="${n}" data-p="${p}">Poner ${p}</button>`).join('')}
+                    <button class="peligro" data-acc="reactivar" data-n="${n}">Reactivar</button></div>` : '';
+            filas.push(`<tr class="${cal ? 'calificada' : ''}"><td><strong>Equipo ${n}</strong></td><td>${estado}</td><td class="cods">${lista}</td><td>${acciones}</td></tr>`);
+        }
+        $('nEquipos').innerHTML = filas.join('');
+        document.querySelectorAll('#nEquipos button[data-acc]').forEach(b => b.addEventListener('click', () =>
+            b.dataset.acc === 'cambiar' ? cambiarNota(Number(b.dataset.n), Number(b.dataset.p)) : reactivar(Number(b.dataset.n))));
+    }
+
+    async function cambiarNota(n, nuevos) {
+        const clase = $('nGrupo').value, act = nPractica, ck = claseKey(clase), g = grupoKey(n);
+        const cal = califDe(clase, n, act), nuevo = codigoDe(clase, n, act, nuevos);
+        if (!cal || !nuevo) return;
+        if (!confirm(`${clase}, equipo ${n}, práctica ${act}: ¿cambiar de ${cal.puntos} a ${nuevos} puntos?`)) return;
+        try {
+            const upd = {};
+            upd[`graded/${ck}/${g}/${act}`] = { puntos: nuevos, codigo: nuevo.codigo, fecha: cal.fecha || Date.now(), modificado: Date.now() };
+            upd[`validCodes/${nuevo.codigo}/usado`] = true;
+            await db.ref().update(upd);
+            await db.ref('courses/' + ck).transaction(p => (p || 0) + (nuevos - cal.puntos));
+            await db.ref('usedCodes').transaction(l => {
+                const u = (l ? Object.values(l) : []).filter(c => c !== cal.codigo);
+                if (!u.includes(nuevo.codigo)) u.push(nuevo.codigo);
+                return u;
+            });
+            nuevo.usado = true;
+            msg('msgNotas', 'ok', `✅ Equipo ${n}: ahora tiene ${nuevos} puntos en ${act}. Los puntos de ${esc(clase)} se han ajustado.`);
+        } catch (e) { console.error(e); msg('msgNotas', 'error', '❌ No se ha podido cambiar la nota.'); }
+    }
+
+    async function reactivar(n) {
+        const clase = $('nGrupo').value, act = nPractica, ck = claseKey(clase), g = grupoKey(n);
+        const cal = califDe(clase, n, act);
+        if (!cal) return;
+        if (!confirm(`${clase}, equipo ${n}, práctica ${act}: se quitarán sus ${cal.puntos} puntos y los tres códigos volverán a valer. ¿Seguir?`)) return;
+        try {
+            const upd = {};
+            upd[`graded/${ck}/${g}/${act}`] = null;
+            [1, 2, 3].forEach(p => { const c = codigoDe(clase, n, act, p); if (c) { upd[`validCodes/${c.codigo}/usado`] = false; c.usado = false; } });
+            await db.ref().update(upd);
+            await db.ref('courses/' + ck).transaction(p => Math.max(0, (p || 0) - cal.puntos));
+            await db.ref('usedCodes').transaction(l => (l ? Object.values(l) : []).filter(c => c !== cal.codigo));
+            msg('msgNotas', 'ok', `✅ Equipo ${n}: la práctica ${act} vuelve a estar sin calificar y sus códigos valen otra vez.`);
+        } catch (e) { console.error(e); msg('msgNotas', 'error', '❌ No se ha podido reactivar.'); }
+    }
+</script>
+</body>
+</html>

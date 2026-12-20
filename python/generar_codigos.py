@@ -17,24 +17,24 @@ CONFIGURACIÓN:
   * 1 punto: tarea regular
   * 2 puntos: tarea bien hecha
   * 3 puntos: tarea excelente (100%)
-- 5 clases de 3º ESO (A, B, C, D, E)
-- Equipos: A = 6, B = 6, C = 7, D = 7, E = 5
-- Total: 31 equipos
+- 6 clases de 3º ESO (A, B, C, D, E, F)
+- Equipos: A = 6, B = 6, C = 7, D = 7, E = 5, F = 7
+- Total: 38 equipos
 
 IMPORTANTE - SISTEMA DE NORMALIZACIÓN:
 El sistema aplica automáticamente un factor de corrección para que las clases
 con menos equipos no estén en desventaja frente a las de 7 equipos.
 
 Factor aplicado (7 / equipos de la clase):
-- Clases de 7 equipos (C, D): puntos × 1.0 (sin cambio)
+- Clases de 7 equipos (C, D, F): puntos × 1.0 (sin cambio)
 - Clases de 6 equipos (A, B): puntos × 1.167 (7/6)
 - Clase de 5 equipos (E):     puntos × 1.4   (7/5)
 
 Este ajuste es INVISIBLE para los alumnos. Todos ven los mismos valores de código
 (1, 2 o 3 puntos), pero el sistema equilibra automáticamente en el backend.
 
-TOTAL DE CÓDIGOS GENERADOS: 837 códigos únicos
-(31 equipos × 9 actividades × 3 niveles)
+TOTAL DE CÓDIGOS GENERADOS: 1026 códigos únicos
+(38 equipos × 9 actividades × 3 niveles)
 """
 
 import random
@@ -48,7 +48,8 @@ CLASES = {
     '3º ESO B': 6,
     '3º ESO C': 7,
     '3º ESO D': 7,
-    '3º ESO E': 5
+    '3º ESO E': 5,
+    '3º ESO F': 7
 }
 
 # Distribución de actividades por asignatura

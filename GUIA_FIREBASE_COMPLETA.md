@@ -196,7 +196,7 @@ Clic en **"Publicar"** (botón azul arriba derecha)
 
 ## 📋 PASO 4: Subir Códigos
 
-Ahora vamos a subir los 837 códigos a Firebase.
+Ahora vamos a subir los 1026 códigos a Firebase.
 
 ### 4.1 Preparar el Archivo
 
@@ -244,7 +244,7 @@ Después de importar, deberías ver en **Datos**:
 
 ```
 stem27-breath-ii-default-rtdb
-├── validCodes (837 elementos)
+├── validCodes (1026 elementos)
 │   ├── ABC12345
 │   ├── XYZ67890
 │   └── ...
@@ -463,7 +463,8 @@ Escribe `SI` para confirmar.
   "3º_ESO_B": 0,
   "3º_ESO_C": 0,
   "3º_ESO_D": 0,
-  "3º_ESO_E": 0
+  "3º_ESO_E": 0,
+  "3º_ESO_F": 0
 }
 ```
 
@@ -549,7 +550,7 @@ Antes de empezar el juego, verifica:
 - [ ] Firebase creado y configurado
 - [ ] Realtime Database habilitada
 - [ ] Reglas de seguridad publicadas
-- [ ] 837 códigos importados
+- [ ] 1026 códigos importados
 - [ ] Probado con un código real
 - [ ] Pantalla muestra 6 tanques
 - [ ] Códigos distribuidos a profesores

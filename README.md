@@ -10,7 +10,7 @@ Sistema de gamificación educativa para 3º ESO. Los estudiantes ganan puntos de
 ```bash
 python generar_codigos.py
 ```
-Genera 837 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT por asignatura.
+Genera 1026 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT por asignatura.
 
 ### 2. Subir a Firebase
 ```bash
@@ -51,27 +51,36 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 | Tecnología | 2 (T1, T2) |
 | Inglés | 1 (I1) |
 
-**Clases:** 3º ESO A, B, C, D, E (curso 2026-27)  
-**Equipos:** A = 6 | B = 6 | C = 7 | D = 7 | E = 5 (31 en total)  
-**Total:** 837 códigos (31 equipos × 9 actividades × 3 niveles)
+**Clases:** 3º ESO A, B, C, D, E, F (curso 2026-27)  
+**Equipos:** A = 6 | B = 6 | C = 7 | D = 7 | E = 5 | F = 7 (38 en total)  
+**Total:** 1026 códigos (38 equipos × 9 actividades × 3 niveles)
 
 ---
 
-## 👩‍🏫 Páginas de profesores y administración
+## 👩‍🏫 Panel del profesorado (`panel.html`)
 
-- **`profesores.html`**: cada profesor entra con su clave, elige grupo, materia y práctica, y ve la lista de equipos. Al pulsar 1, 2 o 3 puntos aparece el código que debe dar. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
-- **`admin.html`**: el administrador entra con su cuenta de Google. Genera las 50 claves (10 por materia), asigna a cada una nombre, materias y grupos, imprime la lista, y puede cambiar la nota de una práctica o reactivarla (los puntos de la clase se ajustan solos).
-- Al canjear un código, la práctica queda calificada para ese equipo (`graded/{clase}/{grupo}/{actividad}`) y los otros códigos de esa práctica dejan de valer.
-- Configuración común (Firebase, clases, equipos, materias): `js/breathe-config.js`. Reglas de la base de datos: `database.rules.json`.
+Una sola página con dos pestañas:
+- **Profesor**: cada profesor entra con su clave, elige una de sus clases, la materia y la práctica, y ve sus equipos. Al pulsar 1, 2 o 3 puntos aparece el código. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
+- **Administrador**: generar las 50 claves (10 por materia), poner a cada clave su nombre y sus **clases**, imprimir la lista, y cambiar o reactivar calificaciones (los puntos de la clase se ajustan solos).
+
+Una **clase** de un profesor tiene nombre, materias y equipos: un grupo entero o un desdoble con equipos de uno o varios grupos (por ejemplo 3º A equipos 1-3 + 3º B equipos 4-6).
+
+Permisos:
+- **Administradora principal**: entra con su cuenta de Google (nodo `admins`). Es la única que puede dar o quitar el permiso de administrador a una clave.
+- **Profesores administradores**: entran con su clave y ven las dos pestañas; pueden hacer todo lo de administración salvo repartir permisos.
+- **Profesores**: solo la pestaña Profesor.
+
+Al entrar con una clave, la página abre una sesión anónima de Firebase ligada a esa clave (`sessions/{uid}`), y las reglas de `database.rules.json` comprueban los permisos en el servidor.
+`admin.html` y `profesores.html` redirigen a `panel.html`. Configuración común: `js/breathe-config.js`.
 
 **Puesta en marcha (una vez):**
-1. Firebase → Authentication → Comenzar → habilitar el proveedor **Google**. En *Configuración → Dominios autorizados* añade el dominio donde está publicada la web.
+1. Firebase → Authentication → Método de inicio de sesión: activar **Google** y **Anónimo**. En *Configuración → Dominios autorizados* debe estar el dominio de la web (`t4yp.github.io`).
 2. Realtime Database → Reglas: pegar `database.rules.json` y publicar.
-3. Abrir `admin.html` y entrar con Google. La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y recarga.
-4. Pulsar "Generar las claves", rellenar nombre, materias y grupos, y "Guardar y confirmar".
+3. Abrir `panel.html` y pulsar "Administradora principal: entrar con Google". La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y vuelve a entrar.
+4. Pulsar "Generar las claves" y editar cada clave (nombre y clases).
 
 `resetear_firebase.py` ofrece dos reseteos (los dos hacen antes una copia de seguridad):
-- **Completo (nuevo curso):** borra códigos, puntos, calificaciones y todas las claves de profesores con sus asignaciones, y sube los códigos nuevos. Solo se conservan los administradores.
+- **Completo (nuevo curso):** borra códigos, puntos, calificaciones y todas las claves de profesores con sus asignaciones y permisos, y sube los códigos nuevos. Solo se conserva la administradora principal (cuenta de Google).
 - **Parcial (pruebas):** borra solo las correcciones (calificaciones, puntos y códigos usados); los códigos vuelven a valer y se conservan profesores, equipos y todo lo demás.
 
 ---
@@ -79,7 +88,7 @@ Entregar archivos de `codigos_por_asignatura/` a cada profesor.
 ## 📐 Sistema de Normalización
 
 **Problema:** Clases con diferente número de equipos (5, 6 o 7)  
-**Solución:** Multiplicador automático = 7 / equipos (C, D × 1.0 | A, B × 1.167 | E × 1.4)  
+**Solución:** Multiplicador automático = 7 / equipos (C, D, F × 1.0 | A, B × 1.167 | E × 1.4)  
 **Resultado:** Todas las clases pueden alcanzar 189 puntos (7 equipos × 27 puntos). El tanque de la pantalla está al 100 % con 170 puntos.
 
 ---

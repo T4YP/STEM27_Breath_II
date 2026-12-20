@@ -6,17 +6,17 @@
 
 ---
 
-## 💻 La forma más cómoda: la página de profesores
+## 💻 La forma más cómoda: el panel del profesorado
 
-Abre **`profesores.html`** y entra con la clave personal que te ha dado el administrador.
+Abre **`panel.html`** y entra con la clave personal que te ha dado un administrador.
 
-1. Elige el **grupo** con el que estás y la **materia**.
+1. Elige **tu clase** (un grupo entero o tu desdoble) y la **materia**.
 2. Elige la **práctica** que vas a calificar.
-3. Verás la lista de equipos. Pulsa **1, 2 o 3 puntos** en cada equipo y dale el código que aparece.
-4. Mientras el equipo no canjee el código, puedes cambiar la puntuación y ver los otros códigos.
+3. Verás tus equipos (en un desdoble, con su grupo delante: "3º B · Equipo 5"). Pulsa **1, 2 o 3 puntos** y dale al equipo el código que aparece.
+4. Mientras el equipo no canjee el código, puedes cambiar la puntuación.
 5. Cuando el equipo canjea, su fila sale **en rojo** con la nota y el código tachado: esa práctica ya está calificada y sus otros códigos ya no valen.
 
-Si necesitas cambiar una nota ya canjeada, **habla con el administrador**: él puede cambiarla o reactivar la práctica.
+Si necesitas cambiar una nota ya canjeada, **habla con un administrador**. Si tu clave tiene permiso de administrador verás también la pestaña **Administrador**.
 
 Los archivos TXT por asignatura de los apartados siguientes siguen sirviendo como copia en papel.
 
@@ -39,7 +39,7 @@ Cada actividad tiene **3 códigos** por grupo (1, 2 o 3 puntos)
 
 ## 📂 Tus Archivos
 
-Recibirás **5 archivos TXT** (uno por cada clase de 3º ESO):
+Recibirás **6 archivos TXT** (uno por cada clase de 3º ESO):
 
 ### Ejemplo si eres profesor de Física y Química:
 ```
@@ -48,6 +48,7 @@ Recibirás **5 archivos TXT** (uno por cada clase de 3º ESO):
 📄 FyQ_3_ESO_C_XXXXXXXX.txt
 📄 FyQ_3_ESO_D_XXXXXXXX.txt
 📄 FyQ_3_ESO_E_XXXXXXXX.txt
+📄 FyQ_3_ESO_F_XXXXXXXX.txt
 ```
 
 Cada archivo contiene:
@@ -230,13 +231,13 @@ La pantalla muestra:
 ### Sistema de Normalización
 
 **Problema:**
-- 3º ESO C y D tienen 7 equipos
+- 3º ESO C, D y F tienen 7 equipos
 - 3º ESO A y B tienen 6 equipos
 - 3º ESO E tiene 5 equipos
 - Sin normalización, las clases con más equipos tendrían ventaja
 
 **Solución (Automática):**
-- Clases de 7 equipos (C, D): puntos × 1.0
+- Clases de 7 equipos (C, D, F): puntos × 1.0
 - Clases de 6 equipos (A, B): puntos × 1.167 (7/6)
 - Clase de 5 equipos (E): puntos × 1.4 (7/5)
 

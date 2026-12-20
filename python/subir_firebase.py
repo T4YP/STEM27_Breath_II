@@ -78,7 +78,8 @@ def subir_codigos_a_firebase(archivo_json):
                 '3º_ESO_B': 0,
                 '3º_ESO_C': 0,
                 '3º_ESO_D': 0,
-                '3º_ESO_E': 0
+                '3º_ESO_E': 0,
+                '3º_ESO_F': 0
             }
             courses_ref.set(courses_data)
             print("   ✓ Puntos inicializados en 0")
@@ -140,7 +141,7 @@ def limpiar_datos():
     if respuesta.strip().upper() == 'SI':
         try:
             # Se borran solo los datos del juego. Los profesores (teachers) y los
-            # administradores (admins) configurados en admin.html se conservan.
+            # administradores (admins) configurados en panel.html se conservan.
             for nodo in ['validCodes', 'courses', 'usedCodes', 'graded']:
                 db.reference(nodo).delete()
             print("✓ Datos borrados. Ejecuta este script de nuevo para subir datos frescos.")
