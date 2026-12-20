@@ -16,7 +16,7 @@ Genera 1026 códigos únicos en `codigos_firebase_XXXXXXXX.json` y archivos TXT 
 ```bash
 python resetear_firebase.py     # opción 1 (completo) al empezar el curso
 ```
-No importes el JSON a mano en la consola: borraría las claves de profesores y la administradora principal.
+No importes el JSON a mano en la consola: borraría las claves de profesores y el administrador principal.
 
 ### 3. Abrir Interfaces
 - **Alumnos:** `index.html`
@@ -67,11 +67,11 @@ Una sola página con dos funciones (manuales con capturas en [`docs/manuales/`](
 Una **clase** de un profesor tiene nombre, materias y equipos: un grupo entero o un desdoble con equipos de uno o varios grupos (por ejemplo 3º A equipos 1-3 + 3º B equipos 4-6).
 
 Permisos:
-- **Administradora principal**: entra con su cuenta de Google (nodo `admins`). Es la única que puede dar o quitar el permiso de administrador a una clave.
+- **Administrador principal**: entra con su cuenta de Google (nodo `admins`). Es el único que puede dar o quitar el permiso de administrador a una clave.
 - **Profesores administradores**: entran con su clave; pueden hacer todo lo de administración salvo repartir permisos. Si además tienen clases, ven las pestañas Como Profesor y Como Administrador.
 - **Profesores**: solo la parte de calificar, sin pestañas.
 
-Arriba se ve el nombre y, junto a Salir, el papel (Profesor, Administrador o Administradora principal).
+Arriba se ve el nombre y, junto a Salir, el papel (Profesor, Administrador o Administrador principal).
 
 Al entrar con una clave, la página abre una sesión anónima de Firebase ligada a esa clave (`sessions/{uid}`), y las reglas de `database.rules.json` comprueban los permisos en el servidor.
 Configuración común: `js/breathe-config.js`.
@@ -79,11 +79,11 @@ Configuración común: `js/breathe-config.js`.
 **Puesta en marcha (una vez):**
 1. Firebase → Authentication → Método de inicio de sesión: activar **Google** y **Anónimo**. En *Configuración → Dominios autorizados* debe estar el dominio de la web (`t4yp.github.io`).
 2. Realtime Database → Reglas: pegar `database.rules.json` y publicar.
-3. Abrir `panel.html` y pulsar "Administradora principal: entrar con Google". La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y vuelve a entrar.
+3. Abrir `panel.html` y pulsar "Administrador principal: entrar con Google". La página mostrará tu UID: en Realtime Database → Datos crea `admins` → `<tu UID>` = `true` y vuelve a entrar.
 4. Pulsar "Generar las claves" y editar cada clave (nombre y clases).
 
 `resetear_firebase.py` ofrece dos reseteos (los dos hacen antes una copia de seguridad):
-- **Completo (nuevo curso):** borra códigos, puntos, calificaciones y todas las claves de profesores con sus asignaciones y permisos, y sube los códigos nuevos. Solo se conserva la administradora principal (cuenta de Google).
+- **Completo (nuevo curso):** borra códigos, puntos, calificaciones y todas las claves de profesores con sus asignaciones y permisos, y sube los códigos nuevos. Solo se conserva el administrador principal (cuenta de Google).
 - **Parcial (pruebas):** borra solo las correcciones (calificaciones, puntos y códigos usados); los códigos vuelven a valer y se conservan profesores, equipos y todo lo demás.
 
 ---

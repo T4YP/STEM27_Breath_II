@@ -169,7 +169,7 @@ python resetear_firebase.py       # opción 1 la primera vez de cada curso
 ```
 
 > ⚠️ No uses "Importar JSON" en la consola sobre la raíz: sustituye la base de datos entera y borraría
-> también las claves de profesores (`teachers`), las calificaciones (`graded`) y la administradora principal (`admins`).
+> también las claves de profesores (`teachers`), las calificaciones (`graded`) y el administrador principal (`admins`).
 
 ### 4.3 Verificar
 
@@ -186,7 +186,7 @@ stem27-breath-ii-default-rtdb
 │   ├── 3º_ESO_B: 0
 │   └── ... (hasta 3º_ESO_F)
 ├── usedCodes: []
-└── admins (la administradora principal, si ya entró con Google)
+└── admins (el administrador principal, si ya entró con Google)
 ```
 
 ✅ **¡Códigos subidos!**
@@ -268,7 +268,7 @@ Deberías ver:
 python resetear_firebase.py
 ```
 
-- **Opción 1, completo** (nuevo curso): borra códigos, puntos, calificaciones y todas las claves de profesores con sus permisos, y sube los códigos nuevos. Solo se conserva la administradora principal.
+- **Opción 1, completo** (nuevo curso): borra códigos, puntos, calificaciones y todas las claves de profesores con sus permisos, y sube los códigos nuevos. Solo se conserva el administrador principal.
 - **Opción 2, parcial** (después de las pruebas): borra solo calificaciones, puntos y códigos usados. Los códigos vuelven a valer y se conservan los profesores y sus clases.
 
 Los dos piden escribir `SI` y hacen antes una copia de seguridad. No hace falta tocar las reglas: el script entra con la clave de servicio.
@@ -386,7 +386,7 @@ El primer código que canjea un equipo califica la práctica y bloquea sus otros
 ### teachers, sessions y admins (Panel del profesorado)
 - `teachers/{clave}`: nombre, clases (materias y equipos) y, si lo tiene, `admin: true`.
 - `sessions/{uid}`: clave con la que ha entrado cada sesión anónima del panel.
-- `admins/{uid}`: la administradora principal (cuenta de Google).
+- `admins/{uid}`: el administrador principal (cuenta de Google).
 
 ---
 

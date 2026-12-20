@@ -63,7 +63,7 @@
         </form>
         <div id="msgEntrada"></div>
         <hr class="sep">
-        <button class="sec" id="loginGoogle">Administradora principal: entrar con Google</button>
+        <button class="sec" id="loginGoogle">Administrador principal: entrar con Google</button>
     </div>
 
     <!-- ================= Panel ================= -->
@@ -241,7 +241,7 @@
             }
             const esPrincipal = (await db.ref('admins/' + user.uid).once('value')).val() === true;
             if (!esPrincipal) {
-                msg('msgEntrada', 'error', `Has entrado como <strong>${esc(user.email)}</strong>, pero esta cuenta no es la administradora principal.<br>
+                msg('msgEntrada', 'error', `Has entrado como <strong>${esc(user.email)}</strong>, pero esta cuenta no es la del administrador principal.<br>
                     Para autorizarla, en la consola de Firebase ve a <em>Realtime Database &gt; Datos</em>, crea el nodo <code>admins</code>
                     y dentro una entrada con nombre <code>${esc(user.uid)}</code> y valor <code>true</code>. Después recarga esta página.`);
                 await auth.signOut();
@@ -263,7 +263,7 @@
         arrancado = true;
         ocultar('pasoEntrada'); mostrar('panel');
         $('quien').textContent = yo.nombre;
-        $('papel').textContent = yo.tipo === 'principal' ? 'Administradora principal' : yo.admin ? 'Administrador' : 'Profesor';
+        $('papel').textContent = yo.tipo === 'principal' ? 'Administrador principal' : yo.admin ? 'Administrador' : 'Profesor';
         const tieneProfe = yo.tipo === 'clave' && profesorActivo(yo);
         // Las pestañas solo aparecen si la persona tiene las dos funciones
         $('pestanas').classList.toggle('oculto', !(tieneProfe && yo.admin));
@@ -440,7 +440,7 @@
         document.querySelectorAll('.f-admin').forEach(ch => ch.addEventListener('change', () => cambiarAdmin(ch.dataset.clave, ch.checked, ch)));
     }
 
-    // Solo la administradora principal: dar o quitar permiso de administrador a una clave
+    // Solo el administrador principal: dar o quitar permiso de administrador a una clave
     async function cambiarAdmin(clave, valor, casilla) {
         try {
             await db.ref(`teachers/${clave}/admin`).set(valor ? true : null);
