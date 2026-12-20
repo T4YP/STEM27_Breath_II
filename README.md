@@ -71,7 +71,7 @@ Permisos:
 - **Profesores**: solo la pestaña Profesor.
 
 Al entrar con una clave, la página abre una sesión anónima de Firebase ligada a esa clave (`sessions/{uid}`), y las reglas de `database.rules.json` comprueban los permisos en el servidor.
-`admin.html` y `profesores.html` redirigen a `panel.html`. Configuración común: `js/breathe-config.js`.
+Configuración común: `js/breathe-config.js`.
 
 **Puesta en marcha (una vez):**
 1. Firebase → Authentication → Método de inicio de sesión: activar **Google** y **Anónimo**. En *Configuración → Dominios autorizados* debe estar el dominio de la web (`t4yp.github.io`).

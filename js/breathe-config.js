@@ -1,5 +1,5 @@
 // Configuración común de BREATHE - Mars Colony 2057 (curso 2026-27)
-// La usan profesores.html y admin.html. Si cambian las clases, los equipos o
+// La usa panel.html. Si cambian las clases, los equipos o
 // las actividades, cámbialos aquí y en python/generar_codigos.py.
 
 const firebaseConfig = {
