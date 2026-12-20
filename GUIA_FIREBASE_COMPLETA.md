@@ -324,7 +324,7 @@ Los dos piden escribir `SI` y hacen antes una copia de seguridad. No hace falta 
 ### Problema 4: Quiero cambiar datos a mano
 
 La consola de Firebase escribe con permisos de propietario: no hace falta abrir las reglas para editar
-o borrar un dato. Para calificaciones, usa mejor el panel (Como Administrador → Calificaciones), que ajusta
+o borrar un dato. Para calificaciones, usa mejor el panel (Como Administrador → Corregir calificaciones), que ajusta
 solo los puntos del grupo y la lista de códigos usados.
 
 ---

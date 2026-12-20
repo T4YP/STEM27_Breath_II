@@ -62,7 +62,7 @@ Lo normal es que cada profesor vea sus códigos en `panel.html`. Los archivos de
 
 Una sola página con dos funciones (manuales con capturas en [`docs/manuales/`](docs/manuales/)):
 - **Como Profesor**: cada profesor entra con su clave, elige una de sus clases, la materia y la práctica, y ve sus equipos. Al pulsar 1, 2 o 3 puntos aparece el código. Las prácticas ya canjeadas salen en rojo y no se pueden volver a calificar.
-- **Como Administrador**: generar las 50 claves (10 por materia), poner a cada clave su nombre y sus **clases**, imprimir la lista, y cambiar o reactivar calificaciones (los puntos de la clase se ajustan solos).
+- **Como Administrador**: generar las 50 claves (10 por materia), poner a cada clave su nombre y sus **clases**, imprimir la lista, y en "Corregir calificaciones" cambiar o anular notas ya canjeadas (los puntos de la clase se ajustan solos). Ahí no se califica: los códigos se dan desde Como Profesor.
 
 Una **clase** de un profesor tiene nombre, materias y equipos: un grupo entero o un desdoble con equipos de uno o varios grupos (por ejemplo 3º A equipos 1-3 + 3º B equipos 4-6).
 

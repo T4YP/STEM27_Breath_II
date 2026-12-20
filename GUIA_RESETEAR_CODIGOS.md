@@ -39,5 +39,5 @@ administradores por clave y administradora principal.
 
 ## Corregir una sola nota
 
-No hace falta resetear: en el panel, **Como Administrador → Calificaciones**, elige grupo, materia y
+No hace falta resetear: en el panel, **Como Administrador → Corregir calificaciones**, elige grupo, materia y
 práctica y usa **Poner 1/2/3** o **Reactivar**. Los puntos del grupo se ajustan solos.
