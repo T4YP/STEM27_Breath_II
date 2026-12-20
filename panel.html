@@ -27,6 +27,12 @@
         .quien { font-size: 1.35em; }
         .derecha { display: flex; align-items: center; gap: 12px; }
         .papel { background: #8a2be2; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.95em; font-weight: bold; cursor: default; user-select: none; }
+        .campo-clave { position: relative; }
+        .campo-clave input { padding-right: 56px; }
+        .ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 10px; font-size: 1.2em; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); }
+        .ojo.visible { background: linear-gradient(135deg, #ff8c00, #e67e00); }
+        .modal { position: fixed; inset: 0; background: rgba(5, 0, 15, 0.8); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+        .modal-caja { max-width: 480px; background: #2d1560; border: 2px solid #ffd700; border-radius: 16px; padding: 24px; line-height: 1.5; }
         .admin-tag { background: #8a2be2; padding: 2px 8px; border-radius: 8px; font-size: 0.8em; font-weight: bold; }
         #impresion { display: none; }
         @media print {
@@ -49,7 +55,10 @@
         <h2>🔑 Entra con tu clave</h2>
         <form id="formClave">
             <label for="clave">Clave de profesor</label>
-            <input type="password" id="clave" autocomplete="off" placeholder="Ej: TEC-7K3P9QXM" style="text-transform: uppercase;">
+            <div class="campo-clave">
+                <input type="password" id="clave" autocomplete="off" placeholder="Ej: TEC-7K3P9QXM" style="text-transform: uppercase;">
+                <button type="button" id="verClave" class="ojo" title="Mostrar la clave" aria-label="Mostrar la clave">👁</button>
+            </div>
             <button type="submit" class="mt">Entrar</button>
         </form>
         <div id="msgEntrada"></div>
@@ -133,6 +142,15 @@
     </div>
 </div>
 
+<div id="avisoVer" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="avisoTitulo">
+    <div class="modal-caja">
+        <h2 id="avisoTitulo">⚠️ Antes de mostrar tu clave</h2>
+        <p>Asegúrate de que <strong>la pantalla no se está proyectando</strong> en la pizarra digital o en el proyector y de que <strong>ningún alumno puede verla</strong>.</p>
+        <p class="mt">Tu clave es personal: con ella se pueden consultar los códigos de tus prácticas.</p>
+        <div class="barra mt"><button class="sec" id="avisoNo">Cancelar</button><button id="avisoSi">Mostrar la clave</button></div>
+    </div>
+</div>
+
 <div id="impresion"></div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
@@ -154,10 +172,29 @@
     // La sesión dura lo que la pestaña: en un ordenador compartido no se queda abierta
     auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
 
+    // ================= Ver u ocultar la clave (con aviso antes de mostrarla) =================
+    function ocultarClave() {
+        $('clave').type = 'password'; $('verClave').classList.remove('visible');
+        $('verClave').title = 'Mostrar la clave'; $('verClave').setAttribute('aria-label', 'Mostrar la clave');
+    }
+    $('verClave').addEventListener('click', () => {
+        if ($('clave').type === 'text') { ocultarClave(); $('clave').focus(); return; }
+        mostrar('avisoVer'); $('avisoNo').focus();
+    });
+    $('avisoNo').addEventListener('click', () => { ocultar('avisoVer'); $('clave').focus(); });
+    $('avisoSi').addEventListener('click', () => {
+        ocultar('avisoVer');
+        $('clave').type = 'text'; $('verClave').classList.add('visible');
+        $('verClave').title = 'Ocultar la clave'; $('verClave').setAttribute('aria-label', 'Ocultar la clave');
+        $('clave').focus();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('avisoVer').classList.contains('oculto')) $('avisoNo').click(); });
+
     // ================= Entrada =================
     $('formClave').addEventListener('submit', async e => {
         e.preventDefault();
         const clave = $('clave').value.trim().toUpperCase();
+        ocultarClave();
         if (!clave) return;
         msg('msgEntrada', '', '');
         try {
