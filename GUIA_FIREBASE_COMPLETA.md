@@ -126,55 +126,7 @@ En la pantalla de Realtime Database:
 
 ### 3.3 REEMPLAZAR con estas Reglas Seguras
 
-**BORRA TODO** y pega el contenido del archivo `database.rules.json` del repositorio:
-
-```json
-{
-  "rules": {
-    "validCodes": {
-      ".read": true,
-      ".indexOn": ["clase"],
-      "$code": {
-        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
-        "usado": {
-          ".write": "!data.exists() || data.val() === false || (auth != null && root.child('admins').child(auth.uid).val() === true)"
-        }
-      }
-    },
-    "courses": {
-      ".read": true,
-      ".write": true
-    },
-    "usedCodes": {
-      ".read": true,
-      ".write": true
-    },
-    "graded": {
-      ".read": true,
-      "$clase": {
-        "$grupo": {
-          "$actividad": {
-            ".write": "(!data.exists() && newData.exists()) || (auth != null && root.child('admins').child(auth.uid).val() === true)",
-            ".validate": "newData.hasChildren(['puntos', 'codigo']) && newData.child('puntos').isNumber() && newData.child('puntos').val() >= 1 && newData.child('puntos').val() <= 3"
-          }
-        }
-      }
-    },
-    "teachers": {
-      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
-      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
-      "$clave": {
-        ".read": true
-      }
-    },
-    "admins": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid"
-      }
-    }
-  }
-}
-```
+**BORRA TODO** y pega el contenido completo del archivo [`database.rules.json`](database.rules.json) del repositorio (ábrelo en GitHub, botón *Copy raw file*).
 
 ### 3.4 Publicar
 
